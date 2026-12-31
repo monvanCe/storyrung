@@ -1,4 +1,5 @@
 import { enqueueEvent, getUserWord, saveUserWord } from "@/core/shared/db";
+import { recordChapterTap } from "./chapter-events";
 import { applyMark, applyTap } from "../utils/word-rules";
 import { wordMarkedEvent, wordTappedEvent } from "../utils/events";
 
@@ -7,11 +8,13 @@ export async function recordTap(
   unit: WordUnit,
   chapterId: string,
   sentenceId: string,
+  isNew: boolean,
 ): Promise<UserWord> {
   const now = new Date().toISOString();
   const updated = applyTap(await getUserWord(language, unit.unitId), language, unit, now);
   await saveUserWord(updated);
   await enqueueEvent(wordTappedEvent(unit, chapterId, sentenceId, now));
+  await recordChapterTap(chapterId, unit.unitId, isNew);
   return updated;
 }
 

@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M3**
+**Şu anki milestone: M4**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -89,13 +89,22 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** soru cevapları (`questions_answered`) ve `chapter_finished` olayları outbox'a; kitap ilerlemesi; BookDone'da basamak dolma (`shared/ladder` ilk sürümü).
 - **Testler:** kitap ilerlemesi ve `countsForLevel` hesabı.
 - **Bitti kriterleri:**
-  - [ ] Bölüm sonunda İngilizce sorular ve yeni kelimeler görünüyor
-  - [ ] Kolay sürüm aynı yerden açılıyor
-  - [ ] Cümleye uzun basınca "Bildir" alt sayfası açılıp gönderiliyor (genel geri bildirimden ayrı)
-  - [ ] Doğrulama komutları ve testler hatasız
+  - [x] Bölüm sonunda İngilizce sorular ve yeni kelimeler görünüyor
+  - [x] Kolay sürüm aynı yerden açılıyor
+  - [x] Cümleye uzun basınca "Bildir" alt sayfası açılıp gönderiliyor (genel geri bildirimden ayrı)
+  - [x] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
 - **Notlar:**
+  - Mock: `mock-chapter-lantern-1` ve `-2` artık 2'şer soru içeriyor; birinci bölümün kolay sürümü var (`GET /chapters/:id/easier`, ayrıca `/chapters/mock-chapter-lantern-1-easier` ile açılır); `POST /reports` 201 `{id}` döner, geçersiz sebepte 400 VALIDATION.
+  - Bölüm sonu açılınca bölüm bir kez bitirilir: dokunulmayan birimler `word_seen` olur (sayaç kuralı M3'teki `applySeenInChapter`), `chapter_finished` outbox'a yazılır, kitap ilerlemesi güncellenir. Sorular bitince `questions_answered` yazılır. Aynı bölüm ikinci kez açılsa olaylar tekrarlanmaz.
+  - `chapter_started` artık bölüm ilk açıldığında bir kez yazılıyor (önceden her açılışta yazılıyordu).
+  - `core` altına dokunulanlar (onayın gerektirdiği yerler): `core/shared/db` (bölüm ve kitap ilerlemesi erişimi + migration 3: `chapter_progress.tapped_unit_ids`, yalnızca yerel), `core/shared/theme/colors.ts` (doğru/yanlış renkleri), `core/shared/api/mock`, `core/localization` anahtarları.
+  - `countsForLevel`: kısa kitap bitince, orta ve uzun kitap yarısı geçilince sayılır (backend planı satır 467). BookDone'daki basamak parçası şimdilik sayılan kitap sayısına bakıyor (en çok 5); seviye değişimine göre sıfırlama M7'de `level-status` ile gelecek.
+  - Kolay sürüm düğmesi ChapterEnd'de, bölümün `hasEasier` değeri varsa görünür. Kişisel hikayedeki `202` akışı M10.
+  - Web demosunda uzun basma yok (react-native-web `Text` desteklemiyor); orada sağ tık sayfayı açar. Gerçek cihazda uzun basma denenmedi.
+  - BookDone'daki kitap çizimi ve kapanma animasyonu bu milestone'da yok (kapak M5'te `story-cover` ile, animasyonlar M13).
+  - Doğrulama: `tsc` temiz, eslint 0 hata (3 eski uyarı), jest 53/53, `expo export` iOS+Android+web tamam, `expo-doctor` 18/20 (yalnızca ağ). Web'de Playwright ile bildirme, ChapterEnd, soru cevaplama, kolay sürüm ve BookDone denendi.
 
 ### M5 · Ana ekran, kütüphane, kategoriler ve merdiven
 - **Hedef:** Kullanıcı ne okuyacağını bulabiliyor ve ilerlemesini merdivende görüyor.

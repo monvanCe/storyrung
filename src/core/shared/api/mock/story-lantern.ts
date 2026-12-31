@@ -32,6 +32,46 @@ const dictionary = {
   "u-window": { meaning: "pencere" },
 };
 
+const shortQuestions: ChapterQuestion[] = [
+  {
+    id: "q1",
+    prompt: "Why did Mira light the lantern again?",
+    kind: "multiple_choice",
+    options: ["Her grandfather asked her to.", "She hoped the boat was still out there.", "The wind was too cold."],
+    answerIndex: 1,
+  },
+  {
+    id: "q2",
+    prompt: "Mira's grandfather went home in the morning.",
+    kind: "true_false",
+    options: ["True", "False"],
+    answerIndex: 0,
+  },
+];
+
+const longQuestions: ChapterQuestion[] = [
+  {
+    id: "q1",
+    prompt: "What did Mira do again and again?",
+    kind: "multiple_choice",
+    options: ["She climbed the stairs.", "She sailed the boat.", "She went home."],
+    answerIndex: 0,
+  },
+  {
+    id: "q2",
+    prompt: "The storm was still there in the morning.",
+    kind: "true_false",
+    options: ["True", "False"],
+    answerIndex: 1,
+  },
+];
+
+const easierParagraphs = [
+  ["~Mira went up the stairs.", "The lantern was dark.", "The wind was cold."],
+  ["Her grandfather looked for the lost boat. In the morning he {gave up|give up}."],
+  ["~Mira did not give up.", "She lit the lantern.", "The light found the shore."],
+];
+
 const shortParagraphs = [
   [
     "~Mira climbed the stairs of the old lighthouse.",
@@ -85,6 +125,25 @@ export function buildShortChapter(glossLanguage: LanguageCode): Chapter {
     dictionary,
     newUnitIds: ["u-flickered", "u-shore"],
     glossLanguage,
+    questions: shortQuestions,
+  });
+}
+
+export function buildEasierChapter(chapterId: string, glossLanguage: LanguageCode): Chapter | null {
+  if (chapterId !== MOCK_CHAPTER_SHORT_ID) return null;
+  return buildChapter({
+    id: `${chapterId}-easier`,
+    storyId: MOCK_STORY_ID,
+    index: 1,
+    title: "The Lantern",
+    level: "A1",
+    paragraphs: easierParagraphs,
+    dictionary,
+    newUnitIds: ["u-shore"],
+    glossLanguage,
+    variant: "easier",
+    parentChapterId: chapterId,
+    questions: shortQuestions,
   });
 }
 
@@ -100,6 +159,7 @@ export function buildLongChapter(glossLanguage: LanguageCode): Chapter {
     dictionary,
     newUnitIds: ["u-storm", "u-waves"],
     glossLanguage,
+    questions: longQuestions,
   });
 }
 
@@ -113,7 +173,7 @@ export function buildStoryDetail(): StoryDetail {
     wordCount: chapter.wordCount,
     publishedAt: chapter.publishedAt,
     isPublished: true,
-    hasEasier: false,
+    hasEasier: chapter.id === MOCK_CHAPTER_SHORT_ID,
   });
   return {
     story: {

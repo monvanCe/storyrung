@@ -81,4 +81,24 @@ describe("http-client", () => {
     });
     expect(second).toMatchObject({ status: 304, data: null });
   });
+
+  it("kolay sürüm gelir ve kendi id'siyle de açılır; olmayan bölümde 404", async () => {
+    await createGuest(selection);
+    const easier = await http.get<Chapter>("/chapters/mock-chapter-lantern-1/easier");
+    expect(easier).toMatchObject({ variant: "easier", parentChapterId: "mock-chapter-lantern-1" });
+    const again = await http.get<Chapter>(`/chapters/${easier.id}`);
+    expect(again.id).toBe(easier.id);
+    await expect(http.get("/chapters/mock-chapter-lantern-2/easier")).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("bölüm soruları gelir; bildirim 201 döner, geçersiz sebep VALIDATION", async () => {
+    await createGuest(selection);
+    const chapter = await http.get<Chapter>("/chapters/mock-chapter-lantern-1");
+    expect(chapter.questions.length).toBeGreaterThan(0);
+    const report = { chapterId: chapter.id, sentenceId: "s1", reason: "too_hard", note: null };
+    expect((await http.post<{ id: string }>("/reports", { body: report })).id).toBeTruthy();
+    await expect(
+      http.post("/reports", { body: { ...report, reason: "bogus" } }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
 });

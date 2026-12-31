@@ -1,1 +1,1 @@
-export { BookDone as default } from "@/features/chapter-end";
+export { BookDone as default } from "@/features/book-done";

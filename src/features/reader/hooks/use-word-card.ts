@@ -28,7 +28,7 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
         setSelection(null);
         return;
       }
-      const updated = await recordTap(language, segment.unit, chapter.id, segment.sentenceId);
+      const updated = await recordTap(language, segment.unit, chapter.id, segment.sentenceId, segment.isNewInChapter);
       put(updated);
       setSelection({ segment, word: updated });
     },

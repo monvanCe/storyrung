@@ -14,3 +14,8 @@ interface LocalMeta {
   key: "lastSyncAt" | "deviceId" | "schemaVersion" | "onboardingDone" | "analyticsConsent";
   value: string;
 }
+
+// Sunucudaki ChapterProgress'e ek olarak, bölümde dokunulan birimleri yerelde tutar (sunucuya gitmez).
+interface LocalChapterProgress extends ChapterProgress {
+  tappedUnitIds: string[];
+}

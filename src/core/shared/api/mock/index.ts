@@ -1,5 +1,6 @@
 import { mockState } from "./controls";
 import {
+  buildEasierChapter,
   buildLongChapter,
   buildShortChapter,
   buildStoryDetail,
@@ -81,17 +82,41 @@ function route(method: string, path: string, headers: Record<string, string>, bo
       if (!hasValidAccess(headers) || !mockState.profile) return error(401, "UNAUTHORIZED");
       return json(200, buildMe(mockState.profile));
     default:
-      return routeContent(method, path, headers);
+      return routeContent(method, path, headers, body);
   }
 }
 
-function routeContent(method: string, path: string, headers: Record<string, string>): Response {
-  if (method !== "GET") return error(404, "NOT_FOUND");
+function routeContent(
+  method: string,
+  path: string,
+  headers: Record<string, string>,
+  body: unknown,
+): Response {
   if (!hasValidAccess(headers) || !mockState.profile) return error(401, "UNAUTHORIZED");
+
+  if (method === "POST" && path === "/reports") {
+    const report = body as Partial<ReportRequest> | null;
+    const reasons = ["inappropriate", "wrong_meaning", "too_hard", "other"];
+    if (!report?.chapterId || !report.reason || !reasons.includes(report.reason)) {
+      return error(400, "VALIDATION");
+    }
+    return json(201, { id: `mock-report-${Date.now()}` });
+  }
+  if (method !== "GET") return error(404, "NOT_FOUND");
+
+  const easierFor = path.match(/^\/chapters\/([^/]+)\/easier$/)?.[1];
+  if (easierFor) {
+    const easier = buildEasierChapter(easierFor, "tr");
+    return easier ? json(200, easier) : error(404, "NOT_FOUND");
+  }
 
   if (path === `/stories/${MOCK_STORY_ID}`) return json(200, buildStoryDetail());
 
   const chapterId = path.match(/^\/chapters\/([^/]+)$/)?.[1];
+  const easierChapter = chapterId?.endsWith("-easier") ? buildEasierChapter(chapterId.slice(0, -7), "tr") : null;
+  if (easierChapter) {
+    return json(200, easierChapter, { ETag: `"${chapterId}-v1-tr"` });
+  }
   if (chapterId === MOCK_CHAPTER_SHORT_ID || chapterId === MOCK_CHAPTER_LONG_ID) {
     // Mock yalnızca Türkçe anlam üretir; ana dil başka olsa da glossLanguage dürüstçe "tr" döner.
     const glossLanguage: LanguageCode = "tr";

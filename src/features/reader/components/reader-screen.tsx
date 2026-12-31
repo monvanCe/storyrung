@@ -8,9 +8,11 @@ import { Button, DynamicSvg, IconButton, Screen, Text } from "@/core/shared/ui";
 import { useChapter } from "@/shared/chapter-download";
 import { MeaningCard } from "@/shared/word-card";
 import { DEFAULT_ENCOUNTER_RULES, recordChapterStarted } from "@/shared/word-progress";
+import { useReport } from "../hooks/use-report";
 import { useReaderSettings } from "../hooks/use-reader-settings";
 import { useWordCard } from "../hooks/use-word-card";
 import { ParagraphText } from "./paragraph-text";
+import { ReportSheet } from "./report-sheet";
 
 const BACK_ICON = ["M15 5l-7 7 7 7"];
 const CARD_SPACE = 380;
@@ -23,6 +25,7 @@ export function ReaderScreen() {
   const { state, reload } = useChapter(chapterId);
   const chapter = state.status === "ready" ? state.data : null;
   const { words, card, selectedKey, tap, mark, close } = useWordCard(chapter, session.targetLanguage);
+  const report = useReport(chapter?.id);
   const [progress, setProgress] = useState(0);
   const started = useRef(false);
 
@@ -33,6 +36,12 @@ export function ReaderScreen() {
     }
   }, [chapter]);
 
+  const reportedSentence = useMemo(
+    () =>
+      chapter?.paragraphs.flatMap((paragraph) => paragraph.sentences).find((item) => item.id === report.sentenceId)
+        ?.text ?? "",
+    [chapter, report.sentenceId],
+  );
   const newUnitIds = useMemo(() => new Set(chapter?.newUnitIds ?? []), [chapter]);
 
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -94,13 +103,16 @@ export function ReaderScreen() {
                 words={words}
                 settings={settings}
                 selectedKey={selectedKey}
+                reportingSentenceId={report.sentenceId}
                 onTap={tap}
+                onReport={report.open}
               />
             </View>
           )}
         />
       )}
 
+      {chapter && <ReportSheet sentence={reportedSentence} report={report} />}
       {chapter && card && (
         <MeaningCard
           model={card}
