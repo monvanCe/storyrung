@@ -1,0 +1,238 @@
+# Milestone'lar
+
+**Şu anki milestone: M1**
+
+Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
+
+### Takip kuralları
+- Repoda `docs/MILESTONES.md` bulunur. İlk milestone'da bu bölümden kopyalanır: her milestone'un hedefi ve bitti kriterleri onay kutularıyla, en üstte `Şu anki milestone: M?` satırı ve her milestone'un altında kısa bir "Notlar" alanı.
+- Claude Code her oturumun başında önce `CLAUDE.md`'yi, sonra `docs/MILESTONES.md`'yi okur ve şu anki milestone'dan devam eder.
+- Aynı anda yalnızca bir milestone üzerinde çalışılır. Şu anki milestone'un dışında kalan her iş (başka ekran, yeni paket, kapsam değişikliği) için önce Ömer'in onayı alınır.
+- Bir iş bittikçe ilgili kutu işaretlenir; yarım kalan iş "Notlar"a nerede kalındığıyla yazılır.
+- Milestone'un tüm kutuları işaretlenince doğrulama komutları çalıştırılır (`tsc --noEmit`, `npx expo-doctor`, eslint, `npx expo export`, birim testleri), sonuç ve deneme adımları "Notlar"a yazılır ve **durulur**. Sonraki milestone Ömer onay verince başlar; `Şu anki milestone` satırı ancak o zaman değişir.
+- Backend hazır olana kadar tüm uçlar sahte backend (`EXPO_PUBLIC_API_MODE=mock`) üzerinden çalışır. Her milestone, kullandığı uçların mock cevaplarını sözleşmedeki tiplere uygun olarak ekler.
+- "Kullanıcının yapması gerekenler" (bölüm 12) listesinden bir adıma ihtiyaç duyan milestone, o adım yapılmadan bitirilmez; Claude eksik adımı Ömer'e söyler.
+
+### M1 · Proje iskeleti ve kurallar
+- **Hedef:** Expo SDK 58 projesi, kurallar ve klasör yapısı hazır; uygulama boş haliyle iki platformda açılıyor.
+- **Ekranlar:** 21 rotanın hepsi için içi boş yer tutucu dosyalar (`src/app`).
+- **Uçlar:** yok.
+- **Modüller:** `src/core`, `src/core/shared`, `src/shared`, `src/features` iskeleti; path alias'ları; `CLAUDE.md` (bölüm 3); `docs/MILESTONES.md` (bu bölüm); `app.json` (`com.cekolabs.storyrung`, `ios.supportsTablet: false`, Expo Router); eslint, jest-expo.
+- **Testler:** jest çalışıyor (örnek bir test).
+- **Bitti kriterleri:**
+  - [x] `monvance/storyrung` reposu açıldı, `CLAUDE.md` ve `docs/MILESTONES.md` kökte
+  - [x] Klasör ağacı bölüm 4 ile aynı
+  - [ ] iOS ve Android simülatörde uygulama açılıyor
+  - [ ] Doğrulama komutları hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+  - Expo SDK 58.1.5 (npm `latest`, 31 Aralık 2026'da doğrulandı), RN 0.88.2.
+  - Simülatör denemesi bu ortamda yapılamadı (iOS/Android simülatörü yok); `npx expo export` iOS ve Android paketlerini hatasız üretti. Simülatörde açılma kutusu Ömer'in denemesini bekliyor.
+  - `tsc --noEmit`, eslint, jest (21 test) hatasız. `expo-doctor` 18/20: iki başarısız kontrol yalnızca ağ erişimi (exp.host, cdp.expo.dev) nedeniyle.
+  - Onaylı liste dışı ama zorunlu bağımlılıklar (PR'da Ömer'in onayına sunuldu): `react-native-worklets` (reanimated 4 peer), `expo-linking` (expo-router peer), `@react-native/jest-preset` (jest-expo peer), `jest`, `@types/jest`. eslint 9'a sabitlendi (eslint 10 eslint-config-expo ile çalışmıyor).
+
+### M2 · Tema, UI kabukları, sahte backend ve veri katmanı
+- **Hedef:** Ekranların dayanacağı temel hazır: tema, ortak bileşenler, http-client, mock, SQLite, oturum.
+- **Ekranlar:** yok (Main yer tutucusu temayla görünür).
+- **Uçlar:** `GET /v1/config`, `GET /v1/languages`, `POST /v1/auth/guest`, `POST /v1/auth/refresh`, `GET /v1/me`.
+- **Modüller:** `core/shared/theme` (taslaktan renk, Fraunces/Literata/Inter, boşluk, köşe, ışık, hareket), `core/shared/ui` (Button, IconButton, Sheet, Modal, Toast, Screen, Text, DynamicSvg, Glow), `core/shared/api` (http-client: başlıklar, 401'de refresh, `ApiError`, ETag/304; `mock/` yönlendirici ve fixture'lar), `core/shared/types` (bölüm 5), `core/shared/db` (Drizzle şeması, migration'lar, outbox tablosu), `core/shared/session`, `core/bootstrap`, `core/localization` (tr.json, en.json).
+- **Testler:** http-client'ın 401 → refresh → tekrar deneme akışı; `ApiError` ayrıştırma.
+- **Bitti kriterleri:**
+  - [ ] Ekranlar sabit renk ya da boyut yazmıyor, hepsi temadan
+  - [ ] Mock modunda açılışta misafir oturumu oluşuyor ve `GET /v1/me` cevabı oturuma yazılıyor
+  - [ ] `EXPO_PUBLIC_API_MODE` ile mock / live geçişi tek değişken
+  - [ ] Arayüz metinleri `t` ile, tr ve en dosyalarından
+  - [ ] Doğrulama komutları ve testler hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M3 · Okuyucu ve kelime kartı
+- **Hedef:** Uygulamanın kalbi: bir bölümü açıp her kelimeye ve ifadeye dokunarak anlamını görmek.
+- **Ekranlar:** Reader, ReaderSettings.
+- **Uçlar:** `GET /v1/stories/:id`, `GET /v1/chapters/:id`.
+- **Modüller:** `shared/chapter-download` (getStory, getChapter, yerelde saklama), `shared/word-card` (anlam kartı, Biliyorum/Öğreniyorum), `shared/word-progress` (karşılaşma kuralları, olay üretimi), Reader token render, ifadelerin tek birim seçilmesi, okuma olaylarının outbox'a yazılması (göndermek M8'de).
+- **Testler:** karşılaşma kuralları: 5 karşılaşmada "biliyorum", dokunma sayacı sıfırlar, bölüm başına bir kez sayılır, elle seçilen durum kazanır.
+- **Bitti kriterleri:**
+  - [ ] Mock bölümde her kelime ve ifade dokunulabilir, kart ana dilde cümle içi anlamı gösteriyor
+  - [ ] Yeni kelimelerde noktalı alt çizgi
+  - [ ] Okuma ayarları (yazı boyutu, satır aralığı, lamba ışığı) kalıcı
+  - [ ] Uzun bölümde kaydırma akıcı
+  - [ ] Doğrulama komutları ve testler hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M4 · Bölüm sonu, kolaylaştır ve cümle bildirme
+- **Hedef:** Bir bölümü bitirme deneyimi tamam.
+- **Ekranlar:** ChapterEnd, BookDone; Reader'daki "Bildir" alt sayfası.
+- **Uçlar:** `GET /v1/chapters/:id/easier` (kütüphane sürümü, `200`), `POST /v1/reports`.
+- **Modüller:** soru cevapları (`questions_answered`) ve `chapter_finished` olayları outbox'a; kitap ilerlemesi; BookDone'da basamak dolma (`shared/ladder` ilk sürümü).
+- **Testler:** kitap ilerlemesi ve `countsForLevel` hesabı.
+- **Bitti kriterleri:**
+  - [ ] Bölüm sonunda İngilizce sorular ve yeni kelimeler görünüyor
+  - [ ] Kolay sürüm aynı yerden açılıyor
+  - [ ] Cümleye uzun basınca "Bildir" alt sayfası açılıp gönderiliyor (genel geri bildirimden ayrı)
+  - [ ] Doğrulama komutları ve testler hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M5 · Ana ekran, kütüphane, kategoriler ve merdiven
+- **Hedef:** Kullanıcı ne okuyacağını bulabiliyor ve ilerlemesini merdivende görüyor.
+- **Ekranlar:** Main, Library, CategoryDetail, SeriesDetail (takip etme ve bölümler).
+- **Uçlar:** `GET /v1/recommendations`, `GET /v1/categories`, `GET /v1/categories/:id`, `GET /v1/library`, `GET /v1/me/library`, `GET /v1/series/:id`, `POST /v1/series/:id/follow`, `DELETE /v1/series/:id/follow`, `GET /v1/level/status`.
+- **Modüller:** `shared/ladder` (tam sürüm), `shared/story-cover`, `shared/categories`, `shared/level-status` (Main'deki öneri şeridi), TanStack Query ile liste önbelleği.
+- **Testler:** yok (ekran ağırlıklı).
+- **Bitti kriterleri:**
+  - [ ] Kategori şeridi, çipler ve "Yakında" durumu çalışıyor
+  - [ ] Her kartta bilinen kelime oranı görünüyor
+  - [ ] Seri takip edilip bırakılabiliyor
+  - [ ] Hikaye kartından Reader'da sıradaki bölüm açılıyor
+  - [ ] Doğrulama komutları hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M6 · İlk açılış, dil seçimi ve ilk "vay" anı
+- **Hedef:** Uygulamayı ilk açan kişi 2 dakikadan kısa sürede kendi seviyesinde bir hikayede ilk kelimesine dokunuyor.
+- **Ekranlar:** Welcome, LanguageSelect, Onboarding; Reader'da ilk hikaye ipucu katmanı.
+- **Uçlar:** `GET /v1/languages`, `POST /v1/auth/guest` (seçilen dillerle), `GET /v1/onboarding/placement`, `POST /v1/onboarding/placement`, `GET /v1/onboarding/first-story`, `PATCH /v1/me` (analitik izni).
+- **Modüller:** dil seçimini atlama mantığı (tek elemanlı listeler), ilk basamak animasyonu.
+- **Testler:** dil ekranını atlama kararı (iki liste tek / biri tek / ikisi çok).
+- **Bitti kriterleri:**
+  - [ ] Tek elemanlı dil fixture'ında LanguageSelect atlanıyor, çok elemanlıda görünüyor
+  - [ ] Seviye belirleme sonucu profile yazılıyor
+  - [ ] İlk hikaye ipucuyla açılıyor, ilk dokunuşta kart çıkıyor
+  - [ ] Bu akışta bildirim izni ve paywall yok
+  - [ ] Doğrulama komutları ve testler hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M7 · Kelime haritası ve seviye
+- **Hedef:** Kullanıcı öğrendiklerini görüyor; seviye önerisi ve quiz çalışıyor, karar hep kullanıcıda.
+- **Ekranlar:** WordMap, WordDetail, LevelUp, LevelDown.
+- **Uçlar:** `GET /v1/me/words`, `GET /v1/words/:unitId`, `GET /v1/level/status`, `POST /v1/level/quiz`, `POST /v1/level/quiz/:id/submit`, `POST /v1/level/change`.
+- **Modüller:** yıldız gökyüzü yerleşimi (deterministik), `shared/level-status` (tam).
+- **Testler:** çevrimdışıyken yerel verilerden seviye durumu gösterimi ve sunucu cevabıyla birleştirme; yıldız yerleşiminin her açılışta aynı kalması.
+- **Bitti kriterleri:**
+  - [ ] Kelime haritası durumlara göre doğru, WordDetail ana dilde anlam ve cümleleri gösteriyor
+  - [ ] Öneri → quiz → onay akışı; reddedince seviye değişmiyor
+  - [ ] Alt seviye önerisi yargılamayan dille
+  - [ ] Doğrulama komutları ve testler hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M8 · Çevrimdışı okuma ve senkron
+- **Hedef:** İnternet olmadan okuma tam çalışıyor; değişiklikler bağlantı gelince kaybolmadan gidiyor.
+- **Ekranlar:** yeni ekran yok (Reader, WordMap, Main çevrimdışı davranışı).
+- **Uçlar:** `POST /v1/sync/events`, `GET /v1/sync/changes`.
+- **Modüller:** `core/listeners/useSyncBridge`, outbox gönderimi (500'lük paketler), sunucu değişikliklerini yazma, önceden indirme, 30 günlük temizlik, `expo-network`.
+- **Testler:** outbox paketleme ve idempotency; çakışma birleştirme (sayaçlar toplanır, elle seçilen kazanır, en son `occurredAt`).
+- **Bitti kriterleri:**
+  - [ ] Uçak modunda bölüm açılıyor, dokunuşlar kaydediliyor
+  - [ ] Bağlantı gelince olaylar gidiyor, tekrar gönderimde çift sayım yok
+  - [ ] İki cihaz senaryosu mock'ta doğru birleşiyor
+  - [ ] Doğrulama komutları ve testler hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M9 · Profil, ayarlar, geri bildirim ve hesap
+- **Hedef:** Kullanıcı hesabını, dillerini ve tercihlerini yönetebiliyor; bize yazabiliyor.
+- **Ekranlar:** Profile, Settings, Feedback.
+- **Uçlar:** `PATCH /v1/me` (arayüz, ana dil, hedef dil, bildirim saati, analitik), `DELETE /v1/me`, `POST /v1/auth/link`, `POST /v1/auth/signin`, `POST /v1/auth/signout`, `POST /v1/feedback`.
+- **Modüller:** arayüz dilinin anında değişmesi, ana dil değişince bölümlerin yeniden indirilmesi, hedef dil değişince seviye/kelime haritası geçişi, Apple ve Google ile bağlama, hesap silme akışı (abonelik uyarısıyla), destek e-postası ve yasal bağlantılar.
+- **Ön şart:** Kullanıcının yapması gerekenler 8, 9, 10 (Apple ve Google girişi, EAS geliştirme sürümü).
+- **Testler:** yok (akış ağırlıklı).
+- **Bitti kriterleri:**
+  - [ ] Arayüz dili yeniden başlatmadan değişiyor
+  - [ ] Dil satırları yalnızca birden çok seçenek varken görünüyor
+  - [ ] Misafir hesap Apple ve Google ile bağlanıyor, `IDENTITY_IN_USE` durumunda giriş ve ilerleme aktarma seçeneği çıkıyor
+  - [ ] Hesap silme tek akışta tamamlanıyor
+  - [ ] Doğrulama komutları hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M10 · Kişisel hikaye ve seriler
+- **Hedef:** Kullanıcı kendi hikayesini ve serisini istiyor, üretim sürecini izliyor.
+- **Ekranlar:** NewStory, Writing, SeriesDetail (kişisel seri yönetimi).
+- **Uçlar:** `POST /v1/stories`, `GET /v1/jobs/:id`, `POST /v1/series/:id/next`, `PATCH /v1/series/:id`, `DELETE /v1/stories/:id`, `GET /v1/chapters/:id/easier` (kişiselde `202` akışı).
+- **Modüller:** `shared/generation-job` (2 saniyelik izleme), `shared/premium-gate` (free'de paywall yönlendirmesi; Paywall bu aşamada yer tutucu), mock'ta `403 FORBIDDEN_PLAN`, `422 MODERATION_REJECTED`, `429 QUOTA_EXCEEDED` senaryoları.
+- **Testler:** iş izleme döngüsünün bitiş ve zaman aşımı kuralları.
+- **Bitti kriterleri:**
+  - [ ] Form gönderiliyor, Writing'de fener animasyonu ilerliyor, bitince hikaye açılıyor
+  - [ ] Ret ve kota hataları yargılamayan dille gösteriliyor
+  - [ ] Kişisel hikaye silinebiliyor, seri duraklatılabiliyor
+  - [ ] Doğrulama komutları ve testler hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M11 · Paywall ve abonelik
+- **Hedef:** Premium satın alınabiliyor ve yetki doğru açılıyor.
+- **Ekranlar:** Paywall.
+- **Uçlar:** `POST /v1/billing/sync`, `GET /v1/me` (kota ve tadımlık hak).
+- **Modüller:** RevenueCat (`react-native-purchases`), `core/listeners/usePurchasesBridge`, ilk kişisel hikaye isteğinde paywall, tadımlık 3 hikaye seçeneği, yıllıkta 7 gün deneme, abonelik şartları metni, satın alma geri yükleme.
+- **Ön şart:** Kullanıcının yapması gerekenler 4–7 (mağaza kayıtları, abonelik ürünleri, RevenueCat).
+- **Testler:** yok.
+- **Bitti kriterleri:**
+  - [ ] Sandbox hesabıyla aylık ve yıllık satın alma çalışıyor
+  - [ ] Satın almadan sonra kişisel üretim hemen açılıyor
+  - [ ] Paywall okuma sırasında hiç çıkmıyor
+  - [ ] Doğrulama komutları hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M12 · Bildirimler, analitik ve hata izleme
+- **Hedef:** Günlük bölüm bildirimi, ölçüm ve hata takibi devrede.
+- **Ekranlar:** yeni ekran yok (SeriesDetail'de izin sorusu, Settings'te bildirim saati).
+- **Uçlar:** `PUT /v1/devices/:deviceId`, `DELETE /v1/devices/:deviceId`.
+- **Modüller:** `expo-notifications`, ilk seri takibinde izin sorusu, `core/listeners/useNotificationBridge` (bildirime dokununca ilgili rota), PostHog (yalnızca izinle) ve bölüm 8'deki tüm olaylar, Sentry.
+- **Ön şart:** Kullanıcının yapması gerekenler 11, 12, 13 (push kimlik bilgileri, PostHog, Sentry).
+- **Testler:** yok.
+- **Bitti kriterleri:**
+  - [ ] Test bildirimi gelip doğru bölümü açıyor
+  - [ ] Analitik izni kapalıyken hiçbir olay gitmiyor
+  - [ ] Bilerek atılan bir hata Sentry'de görünüyor
+  - [ ] Çıkışta cihaz kaydı siliniyor
+  - [ ] Doğrulama komutları hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M13 · Cila ve animasyon
+- **Hedef:** Uygulama "sığ gözükmüyor": imza animasyonları, boş ve hata durumları, erişilebilirlik.
+- **Ekranlar:** 21 ekranın hepsi gözden geçirilir.
+- **Uçlar:** yeni uç yok; her `ApiError.code` için yerelleştirilmiş mesajlar kontrol edilir.
+- **Modüller:** merdiven ve fener animasyonları, kelime kartı geçişleri, haptics, boş durumlar, yükleme iskeletleri, büyük yazı boyutu ve ekran okuyucu etiketleri, uzun bölümlerde performans.
+- **Testler:** yok.
+- **Bitti kriterleri:**
+  - [ ] Taslaktaki imza animasyonları uygulanmış
+  - [ ] Her ekranın boş, yükleniyor ve hata hali var
+  - [ ] Türkçe ve İngilizce arayüzde taşan metin yok
+  - [ ] Doğrulama komutları hatasız
+- **Durup Ömer'in onayını bekle.**
+
+- **Notlar:**
+
+### M14 · Canlı backend ve mağaza hazırlığı
+- **Hedef:** Uygulama gerçek backend'le çalışıyor ve mağazaya gönderilmeye hazır.
+- **Ekranlar:** hepsi (uçtan uca deneme).
+- **Uçlar:** 42 ucun hepsi `live` modunda backend geliştirme ortamına karşı denenir.
+- **Modüller:** `EXPO_PUBLIC_API_MODE=live`, ortam başına `EXPO_PUBLIC_API_BASE_URL`, EAS production build'leri, TestFlight ve Play dahili test, mağaza görselleri, gizlilik etiketleri ve Veri güvenliği formu.
+- **Ön şart:** Kullanıcının yapması gerekenler 14–21 (backend adresleri, yasal metinler, mağaza sayfaları, marka dosyaları, test cihazları).
+- **Testler:** 42 uç için mock ve canlı cevabın tip uyumu kontrolü (bir kerelik script).
+- **Bitti kriterleri:**
+  - [ ] Canlı modda ilk açılıştan satın almaya kadar akış çalışıyor
+  - [ ] Mock ile canlı arasında tip farkı kalmadı ya da backend ekibine bildirildi
+  - [ ] TestFlight ve Play dahili test sürümleri yüklendi
+  - [ ] Mağaza sayfaları ve yasal metin adresleri hazır
+- **Durup Ömer'in onayını bekle; mağazaya gönderimi Ömer yapar.**
+
+- **Notlar:**
