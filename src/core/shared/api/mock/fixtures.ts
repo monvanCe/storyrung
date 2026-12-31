@@ -2,19 +2,44 @@ export const configFixture: AppConfig = {
   minAppVersion: "1.0.0",
   knownAfterEncounters: 5,
   quotas: {
-    free: { personalStoriesPerDay: 0, activePersonalSeries: 0, easierRewritesPerDay: 0 },
-    premium: { personalStoriesPerDay: 2, activePersonalSeries: 3, easierRewritesPerDay: 5 },
+    free: {
+      personalStoriesPerDay: 0,
+      activePersonalSeries: 0,
+      easierRewritesPerDay: 0,
+    },
+    premium: {
+      personalStoriesPerDay: 2,
+      activePersonalSeries: 3,
+      easierRewritesPerDay: 5,
+    },
   },
   lifetimeTrialStories: 1,
-  features: { tts: false, classics: false, characterChat: false, pasteText: false },
+  features: {
+    tts: false,
+    classics: false,
+    characterChat: false,
+    pasteText: false,
+  },
   defaultLanguages: { native: "tr", target: "en", ui: "tr" },
   supportEmail: "support@example.com",
   privacyPolicyUrl: "https://example.com/privacy",
   termsUrl: "https://example.com/terms",
 };
 
-const tr: LanguageOption = { code: "tr", name: "Türkçe", flagEmoji: "🇹🇷", script: "Latn", direction: "ltr" };
-const en: LanguageOption = { code: "en", name: "English", flagEmoji: "🇬🇧", script: "Latn", direction: "ltr" };
+const tr: LanguageOption = {
+  code: "tr",
+  name: "Türkçe",
+  flagEmoji: "🇹🇷",
+  script: "Latn",
+  direction: "ltr",
+};
+const en: LanguageOption = {
+  code: "en",
+  name: "English",
+  flagEmoji: "🇬🇧",
+  script: "Latn",
+  direction: "ltr",
+};
 
 export const languagesSingleFixture: LanguagesResponse = {
   native: [tr],
@@ -33,14 +58,16 @@ export const languagesMultiFixture: LanguagesResponse = {
   ],
 };
 
-export function buildProfile(selection: LanguageSelection & { uiLanguage: LanguageCode }): UserProfile {
+export function buildProfile(
+  selection: LanguageSelection & { uiLanguage: LanguageCode },
+): UserProfile {
   const now = new Date().toISOString();
   return {
     id: "mock-user-1",
     isAnonymous: true,
     displayName: null,
-    level: "A1",
-    levelsByLanguage: {},
+    level: "A2",
+    levelsByLanguage: { en: "A2" },
     nativeLanguage: selection.nativeLanguage,
     targetLanguage: selection.targetLanguage,
     uiLanguage: selection.uiLanguage,

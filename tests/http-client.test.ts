@@ -101,4 +101,35 @@ describe("http-client", () => {
       http.post("/reports", { body: { ...report, reason: "bogus" } }),
     ).rejects.toMatchObject({ code: "VALIDATION" });
   });
+
+  it("kategoriler, kütüphane süzgeçleri ve öneriler gelir", async () => {
+    await createGuest(selection);
+    const { items: categories } = await http.get<{ items: Category[] }>("/categories");
+    expect(categories.some((category) => category.isComingSoon)).toBe(true);
+    const mystery = await http.get<Page<LibraryItem>>("/library", { query: { categoryId: "cat-mystery" } });
+    expect(mystery.items.length).toBeGreaterThan(0);
+    const detail = await http.get<CategoryDetail>("/categories/cat-mystery");
+    expect(detail.featured.length).toBeLessThanOrEqual(5);
+    await expect(http.get("/categories/yok")).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const { items: recommendations } = await http.get<{ items: RecommendationItem[] }>("/recommendations");
+    expect(recommendations[0].reason).toBe("continue");
+  });
+
+  it("seri takip edilir ve bırakılır; seri bölümü okunabilir", async () => {
+    await createGuest(selection);
+    expect((await http.get<SeriesDetail>("/series/mock-series-mars")).following).toBe(false);
+    await http.post("/series/mock-series-mars/follow");
+    expect((await http.get<SeriesDetail>("/series/mock-series-mars")).following).toBe(true);
+    await http.delete("/series/mock-series-mars/follow");
+    expect((await http.get<SeriesDetail>("/series/mock-series-mars")).following).toBe(false);
+    const chapter = await http.get<Chapter>("/chapters/mock-series-mars-ch3");
+    expect(chapter.storyId).toBe("mock-series-mars");
+    const story = await http.get<StoryDetail>("/stories/mock-series-mars");
+    expect(story.chapters.filter((item) => item.isPublished)).toHaveLength(3);
+  });
+
+  it("seviye durumu varsayılan olarak öneri içermez", async () => {
+    await createGuest(selection);
+    expect((await http.get<LevelStatus>("/level/status")).suggestion).toBe("none");
+  });
 });

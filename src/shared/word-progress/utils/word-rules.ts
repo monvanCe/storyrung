@@ -1,6 +1,10 @@
 import { DEFAULT_ENCOUNTER_RULES } from "../consts/encounter-rules";
 
-function blankWord(language: LanguageCode, unit: WordUnit, now: string): UserWord {
+function blankWord(
+  language: LanguageCode,
+  unit: WordUnit,
+  now: string,
+): UserWord {
   return {
     language,
     unitId: unit.unitId,

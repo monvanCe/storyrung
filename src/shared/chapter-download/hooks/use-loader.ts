@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiException } from "@/core/shared/api";
 
-export function useLoader<T>(load: () => Promise<T>): { state: LoadState<T>; reload: () => void } {
+export function useLoader<T>(load: () => Promise<T>): {
+  state: LoadState<T>;
+  reload: () => void;
+} {
   const [state, setState] = useState<LoadState<T>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -11,7 +14,10 @@ export function useLoader<T>(load: () => Promise<T>): { state: LoadState<T>; rel
       (data) => !cancelled && setState({ status: "ready", data }),
       (error: unknown) =>
         !cancelled &&
-        setState({ status: "error", code: error instanceof ApiException ? error.code : "INTERNAL" }),
+        setState({
+          status: "error",
+          code: error instanceof ApiException ? error.code : "INTERNAL",
+        }),
     );
     return () => {
       cancelled = true;

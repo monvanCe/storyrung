@@ -17,6 +17,8 @@ export const mockState = {
   refreshTokens: new Set<string>(),
   tokenCounter: 0,
   profile: null as UserProfile | null,
+  following: new Set<string>(),
+  levelSuggestion: "none" as "up" | "down" | "none",
 };
 
 // Sıradaki isteği verilen hatayla yanıtlar (401, 403 FORBIDDEN_PLAN, 429 QUOTA_EXCEEDED, 503 vb.).
@@ -36,4 +38,6 @@ export function resetMock(): void {
   mockState.refreshTokens.clear();
   mockState.tokenCounter = 0;
   mockState.profile = null;
+  mockState.following = new Set();
+  mockState.levelSuggestion = "none";
 }

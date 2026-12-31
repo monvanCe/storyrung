@@ -1,6 +1,16 @@
-import { Fraunces_500Medium, Fraunces_600SemiBold } from "@expo-google-fonts/fraunces";
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from "@expo-google-fonts/inter";
-import { Literata_400Regular, Literata_400Regular_Italic } from "@expo-google-fonts/literata";
+import {
+  Fraunces_500Medium,
+  Fraunces_600SemiBold,
+} from "@expo-google-fonts/fraunces";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+} from "@expo-google-fonts/inter";
+import {
+  Literata_400Regular,
+  Literata_400Regular_Italic,
+} from "@expo-google-fonts/literata";
 import Constants from "expo-constants";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
@@ -9,6 +19,7 @@ import { getUiLanguage, setUiLanguage, useTranslation } from "../localization";
 import {
   API_MODE,
   ApiException,
+  clearTokens,
   createGuest,
   getConfig,
   getLanguages,
@@ -31,7 +42,11 @@ async function loadDeviceId(): Promise<string> {
   return created;
 }
 
-export function useBootstrap(): { ready: boolean; failed: boolean; retry: () => void } {
+export function useBootstrap(): {
+  ready: boolean;
+  failed: boolean;
+  retry: () => void;
+} {
   const { language } = useTranslation();
   const { setMe, setAppData, setOnline, clearSession } = useSession();
   const [fontsLoaded] = useFonts({
@@ -66,28 +81,48 @@ export function useBootstrap(): { ready: boolean; failed: boolean; retry: () => 
           language: getUiLanguage(),
         });
 
-        const [config, languages] = await Promise.all([getConfig(), getLanguages()]);
+        const [config, languages] = await Promise.all([
+          getConfig(),
+          getLanguages(),
+        ]);
         if (cancelled) return;
         setAppData(config, languages);
 
-        let hasSession = (await getTokens()) !== null;
-        if (!hasSession && API_MODE === "mock") {
-          await createGuest({
+        const guest = () =>
+          createGuest({
             nativeLanguage: config.defaultLanguages.native,
             targetLanguage: config.defaultLanguages.target,
             uiLanguage: getUiLanguage(),
             analyticsConsent: false,
           });
+        let hasSession = (await getTokens()) !== null;
+        if (!hasSession && API_MODE === "mock") {
+          await guest();
           hasSession = true;
         }
         if (hasSession) {
-          const me = await getMe();
+          let me: MeResponse;
+          try {
+            me = await getMe();
+          } catch (error) {
+            // Mock sunucunun belleği sayfa yenilenince sıfırlanır; saklı belirteç artık geçersizdir.
+            if (
+              API_MODE !== "mock" ||
+              !(error instanceof ApiException) ||
+              error.code !== "UNAUTHORIZED"
+            )
+              throw error;
+            await clearTokens();
+            await guest();
+            me = await getMe();
+          }
           if (cancelled) return;
           setUiLanguage(me.profile.uiLanguage);
           setMe(me);
         }
       } catch (error) {
-        if (error instanceof ApiException && error.code === "NETWORK") setOnline(false);
+        if (error instanceof ApiException && error.code === "NETWORK")
+          setOnline(false);
         else if (!cancelled) setFailed(true);
       } finally {
         if (!cancelled) setInitDone(true);

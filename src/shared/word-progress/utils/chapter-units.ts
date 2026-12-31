@@ -10,7 +10,11 @@ export function chapterUnits(chapter: Chapter): WordUnit[] {
           .filter((item) => item.unitId === token.unitId)
           .map((item) => item.text)
           .join(" ");
-        units.set(token.unitId, { unitId: token.unitId, unitType: token.unitType, text });
+        units.set(token.unitId, {
+          unitId: token.unitId,
+          unitType: token.unitType,
+          text,
+        });
       }),
     ),
   );

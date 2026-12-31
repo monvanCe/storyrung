@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M4 (kapandı, M5 Ömer onayını bekliyor)**
+**Şu anki milestone: M5**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -120,14 +120,21 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** `shared/ladder` (tam sürüm), `shared/story-cover`, `shared/categories`, `shared/level-status` (Main'deki öneri şeridi), TanStack Query ile liste önbelleği.
 - **Testler:** yok (ekran ağırlıklı).
 - **Bitti kriterleri:**
-  - [ ] Library tek ekranda iki sekme: Kitaplığım (Okuyorum, Bitti, Hepsi) ve Katalog
-  - [ ] Kategori şeridi, çipler ve "Yakında" durumu çalışıyor
-  - [ ] Her kartta bilinen kelime oranı görünüyor
-  - [ ] Seri takip edilip bırakılabiliyor
-  - [ ] Hikaye kartından Reader'da sıradaki bölüm açılıyor
+  - [x] Library tek ekranda iki sekme: Kitaplığım (Okuyorum, Bitti, Hepsi) ve Katalog
+  - [x] Kategori şeridi, çipler ve "Yakında" durumu çalışıyor
+  - [x] Her kartta bilinen kelime oranı görünüyor
+  - [x] Seri takip edilip bırakılabiliyor
+  - [x] Hikaye kartından Reader'da sıradaki bölüm açılıyor
   - [ ] Doğrulama komutları hatasız
 - **Durup Ömer'in onayını bekle.**
-
+  - Mock: kategoriler (5 + "Klasikler" yakında), 4 hikaye, 2 seri; `GET /categories|/library|/me/library|/recommendations|/series/:id|/level/status`, seri takip `POST/DELETE`. Gerçek metin yalnızca Gull Rock'ta; diğer hikaye ve seri bölümleri (`<id>-ch<n>`) aynı örnek metinden üretilir, böylece her kart okunabilir. Seri bölümleri `GET /stories/:seriesId` ile de açılır (bölüm sonu ve kitap ilerlemesi için).
+  - `@tanstack/react-query` (plan bölüm 10'da onaylı) eklendi; `QueryClientProvider` `core/layout` içinde.
+  - `shared/ladder` tam sürüm (`LadderStack`, 4 basamak), `shared/story-cover` (kapak coverSeed'den, `StoryCard`), `shared/categories`, `shared/level-status` (öneri şeridi, mock'ta `mockState.levelSuggestion` ile denenebilir), `shared/chapter-download` içine `useOpenItem` (kart → sıradaki bölüm).
+  - Kitaplık kartlarında ilerleme sunucudan ve yerel `book_progress`'ten gelen değerlerin büyüğü olarak gösterilir (senkron M8).
+  - Ana ekran merdiveni: yerel sayılan kitaplar ile `booksEquivalent` değerinin büyüğü (en çok 5). Tasarımdaki eski alt çubuk (Merdiven ve "+" düğmeleri) planın dört sekmesiyle değiştirildi; "yeni hikaye" girişi M10'da gelecek.
+  - Hata düzeltmesi: web demosunda sayfa yenilenince mock sunucu belleği sıfırlandığı için saklı belirteç geçersiz kalıp açılış hata veriyordu; bootstrap artık mock modunda 401'de belirteci silip yeni misafir açıyor.
+  - Mock profil seviyesi A2 yapıldı (tasarımla uyumlu). `core` altına dokunulanlar: `core/layout`, `core/bootstrap`, `core/shared/theme` (kapak renkleri), `core/shared/api` (query client, mock), çeviri anahtarları.
+  - Doğrulama: tsc temiz, eslint 0 hata, jest 60/60, `expo export` iOS+Android+web tamam; web'de Library (iki sekme, süzgeç), Home, CategoryDetail, SeriesDetail (takip, okumaya başla) denendi.
 
 ### M6 · İlk açılış, dil seçimi ve ilk "vay" anı
 - **Hedef:** Uygulamayı ilk açan kişi 2 dakikadan kısa sürede kendi seviyesinde bir hikayede ilk kelimesine dokunuyor.

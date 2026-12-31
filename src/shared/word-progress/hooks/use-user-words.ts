@@ -11,7 +11,8 @@ export function useUserWords(language: LanguageCode): {
   useEffect(() => {
     let cancelled = false;
     listUserWords(language).then((list) => {
-      if (!cancelled) setWords(new Map(list.map((word) => [word.unitId, word])));
+      if (!cancelled)
+        setWords(new Map(list.map((word) => [word.unitId, word])));
     });
     return () => {
       cancelled = true;

@@ -1,4 +1,2 @@
-import { Placeholder } from "@/core/shared/ui";
-
-export const Library = () => <Placeholder name="Library" />;
-export const CategoryDetail = () => <Placeholder name="CategoryDetail" />;
+export { LibraryScreen as Library } from "./components/library-screen";
+export { CategoryDetailScreen as CategoryDetail } from "./components/category-detail-screen";
