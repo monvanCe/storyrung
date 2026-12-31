@@ -40,14 +40,14 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Testler:** http-client'ın 401 → refresh → tekrar deneme akışı; `ApiError` ayrıştırma.
 - **Bitti kriterleri:**
   - [x] Ekranlar sabit renk ya da boyut yazmıyor, hepsi temadan
-  - [ ] Mock modunda açılışta misafir oturumu oluşuyor ve `GET /v1/me` cevabı oturuma yazılıyor
+  - [x] Mock modunda açılışta misafir oturumu oluşuyor ve `GET /v1/me` cevabı oturuma yazılıyor
   - [x] `EXPO_PUBLIC_API_MODE` ile mock / live geçişi tek değişken
   - [x] Arayüz metinleri `t` ile, tr ve en dosyalarından
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
 - **Notlar:**
-  - Misafir oturumu ve `GET /v1/me` akışı birim testle (http-client + mock) doğrulandı; `core/bootstrap` bağlantısının uygulamada çalışması simülatör denemesini bekliyor, bu yüzden o kutu açık.
+  - Bulutta simülatör yok. Açılış akışı (`BootstrapGate` + `useBootstrap`: config, languages, misafir oturumu, `/v1/me` → oturum) jest'te gerçek kodla çalıştırıldı (`tests/bootstrap.test.tsx`; native modüller sahtelendi). Migration SQL'i Node'un yerleşik SQLite'ında çalıştırıldı (`tests/migrations.test.ts`). Gerçek cihazda font yükleme, expo-sqlite ve ekran görünümü hâlâ denenmedi.
   - Doğrulama kutusu açık: `expo-doctor` 18/20, kalan ikisi bu ortamdan Expo sunucularına erişilemediği için (M1 ile aynı). `tsc`, eslint, jest (29 test), `expo export` hatasız.
   - Mock kontrolleri: `core/shared/api/mock/controls.ts` (`failNext`, `expireMockAccessTokens`, `EXPO_PUBLIC_MOCK_DELAY_MS`, `EXPO_PUBLIC_MOCK_LANGUAGES=single|multi`).
   - Migration'lar `PRAGMA user_version` ile elle yazılmış SQL dizisi (`core/shared/db/migrations.ts`); drizzle-kit ve TanStack Query henüz kurulmadı, ihtiyaç doğunca eklenecek.
