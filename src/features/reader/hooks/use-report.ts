@@ -26,7 +26,12 @@ export function useReport(chapterId: string | undefined) {
     setSending(true);
     setErrorCode(null);
     try {
-      await sendReport({ chapterId, sentenceId, reason, note: note.trim() ? note.trim().slice(0, 500) : null });
+      await sendReport({
+        chapterId,
+        sentenceId,
+        reason,
+        note: note.trim() ? note.trim().slice(0, 500) : null,
+      });
       setSent(true);
     } catch (error) {
       setErrorCode(error instanceof ApiException ? error.code : "INTERNAL");

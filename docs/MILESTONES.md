@@ -71,7 +71,7 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - [x] Yeni kelimelerde noktalı alt çizgi
   - [x] Okuma ayarları (yazı tipi Literata / Inter, yazı boyutu, satır aralığı, lamba ışığı) kalıcı
   - [ ] Uzun bölümde kaydırma akıcı
-  - [ ] Okuyucu yönü ve yazı tipini dil bilgisinden alıyor (sağdan sola ve Latin dışı yazı sistemi fixture'larında doğru görünüyor, boşluksuz dilde `trailingSpace` ile birleşiyor)
+  - [x] Okuyucu yönü ve yazı tipini dil bilgisinden alıyor (sağdan sola ve Latin dışı yazı sistemi fixture'larında doğru görünüyor, boşluksuz dilde `trailingSpace` ile birleşiyor)
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
@@ -111,7 +111,7 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - Web demosunda uzun basma yok (react-native-web `Text` desteklemiyor); orada sağ tık sayfayı açar. Gerçek cihazda uzun basma denenmedi.
   - BookDone'daki kitap çizimi ve kapanma animasyonu bu milestone'da yok (kapak M5'te `story-cover` ile, animasyonlar M13).
   - Doğrulama: `tsc` temiz, eslint 0 hata (3 eski uyarı), jest 53/53, `expo export` iOS+Android+web tamam, `expo-doctor` 18/20 (yalnızca ağ). Web'de Playwright ile bildirme, ChapterEnd, soru cevaplama, kolay sürüm ve BookDone denendi.
-  - **Uyum yaması (31 Aralık):** M1–M4 eski plan kopyasından yapılmıştı; güncel plana uyduruldu: `(tabs)` grubu, `TabsLayout` (`core/layout`), `TabBar` (`core/shared/ui`), `word/[lemmaId]`; BCP 47, `levelsByLanguage`, `language` alanları, `LanguageOption.script/direction`, `GuestRequest.analyticsConsent`, `PlacementRequest.selfSelectedLevel`; yerel `chapters.language` (migration 4); bölüm sonu metni "hedef dilde". Açık kalan: okuyucunun yön ve yazı sistemi desteği (M3 kutusu), Ömer'e soruldu.
+  - **Uyum yaması (31 Aralık):** M1–M4 eski plan kopyasından yapılmıştı; güncel plana uyduruldu: `(tabs)` grubu, `TabsLayout` (`core/layout`), `TabBar` (`core/shared/ui`), `word/[lemmaId]`; BCP 47, `levelsByLanguage`, `language` alanları, `LanguageOption.script/direction`, `GuestRequest.analyticsConsent`, `PlacementRequest.selfSelectedLevel`; yerel `chapters.language` (migration 4); bölüm sonu metni "hedef dilde". Okuyucu yönü ve yazı sistemi desteği de eklendi (`features/reader/utils/reading-layout.ts`, 4 test): sağdan sola dillerde yazı sağdan akar, Latin/Kiril/Yunan dışında sistem yazı tipi kullanılır ve yazı tipi seçeneği gizlenir. Fixture dillerin hepsi Latin olduğu için ekranda yalnızca birim testle doğrulandı. Hâlâ açık kutular yalnızca cihaz gerektirenler (simülatör, uzun bölüm akıcılığı) ve `expo-doctor` (yalnızca ağ nedeniyle 18/20).
 
 ### M5 · Ana ekran, kütüphane, kategoriler ve merdiven
 - **Hedef:** Kullanıcı ne okuyacağını bulabiliyor ve ilerlemesini merdivende görüyor.

@@ -1,5 +1,12 @@
 import { Pressable, StyleSheet, View } from "react-native";
-import { colors, fonts, fontSizes, radii, sizes, spacing } from "@/core/shared/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  radii,
+  sizes,
+  spacing,
+} from "@/core/shared/theme";
 import { Text } from "@/core/shared/ui";
 
 interface Option<T> {
@@ -14,7 +21,12 @@ interface Props<T> {
   onSelect: (value: T) => void;
 }
 
-export function ChoiceRow<T extends string | number | boolean>({ label, options, selected, onSelect }: Props<T>) {
+export function ChoiceRow<T extends string | number | boolean>({
+  label,
+  options,
+  selected,
+  onSelect,
+}: Props<T>) {
   return (
     <View style={styles.group}>
       <Text variant="caption" color="textMuted">

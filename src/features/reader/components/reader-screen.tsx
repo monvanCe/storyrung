@@ -1,13 +1,30 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import {
+  FlatList,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import { useTranslation } from "@/core/localization";
 import { useSession } from "@/core/shared/session";
-import { colors, fonts, fontSizes, lampGradients, spacing, type LampLevel } from "@/core/shared/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  lampGradients,
+  spacing,
+  type LampLevel,
+} from "@/core/shared/theme";
 import { Button, DynamicSvg, IconButton, Screen, Text } from "@/core/shared/ui";
 import { useChapter } from "@/shared/chapter-download";
 import { MeaningCard } from "@/shared/word-card";
-import { DEFAULT_ENCOUNTER_RULES, recordChapterStarted } from "@/shared/word-progress";
+import {
+  DEFAULT_ENCOUNTER_RULES,
+  recordChapterStarted,
+} from "@/shared/word-progress";
+import { useReadingLayout } from "../hooks/use-reading-layout";
 import { useReport } from "../hooks/use-report";
 import { useReaderSettings } from "../hooks/use-reader-settings";
 import { useWordCard } from "../hooks/use-word-card";
@@ -24,7 +41,11 @@ export function ReaderScreen() {
   const { settings } = useReaderSettings();
   const { state, reload } = useChapter(chapterId);
   const chapter = state.status === "ready" ? state.data : null;
-  const { words, card, selectedKey, tap, mark, close } = useWordCard(chapter, session.targetLanguage);
+  const { words, card, selectedKey, tap, mark, close } = useWordCard(
+    chapter,
+    session.targetLanguage,
+  );
+  const layout = useReadingLayout();
   const report = useReport(chapter?.id);
   const [progress, setProgress] = useState(0);
   const started = useRef(false);
@@ -38,19 +59,32 @@ export function ReaderScreen() {
 
   const reportedSentence = useMemo(
     () =>
-      chapter?.paragraphs.flatMap((paragraph) => paragraph.sentences).find((item) => item.id === report.sentenceId)
-        ?.text ?? "",
+      chapter?.paragraphs
+        .flatMap((paragraph) => paragraph.sentences)
+        .find((item) => item.id === report.sentenceId)?.text ?? "",
     [chapter, report.sentenceId],
   );
-  const newUnitIds = useMemo(() => new Set(chapter?.newUnitIds ?? []), [chapter]);
+  const newUnitIds = useMemo(
+    () => new Set(chapter?.newUnitIds ?? []),
+    [chapter],
+  );
 
-  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    const scrollable = contentSize.height - layoutMeasurement.height;
-    setProgress(scrollable > 0 ? Math.min(1, Math.max(0, contentOffset.y / scrollable)) : 1);
-  }, []);
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, contentSize, layoutMeasurement } =
+        event.nativeEvent;
+      const scrollable = contentSize.height - layoutMeasurement.height;
+      setProgress(
+        scrollable > 0
+          ? Math.min(1, Math.max(0, contentOffset.y / scrollable))
+          : 1,
+      );
+    },
+    [],
+  );
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const goBack = () =>
+    router.canGoBack() ? router.back() : router.replace("/");
 
   return (
     <Screen gradient={lampGradients[settings.lampWarmth as LampLevel]}>
@@ -61,7 +95,11 @@ export function ReaderScreen() {
         <View style={styles.titleBlock}>
           {chapter && (
             <>
-              <Text variant="caption" color="textMuted" style={styles.chapterLabel}>
+              <Text
+                variant="caption"
+                color="textMuted"
+                style={styles.chapterLabel}
+              >
                 {t("reader.chapter", { index: chapter.index })}
               </Text>
               <Text style={styles.title}>{chapter.title}</Text>
@@ -76,10 +114,17 @@ export function ReaderScreen() {
         </IconButton>
       </View>
       <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+        <View
+          style={[
+            styles.progressFill,
+            { width: `${Math.round(progress * 100)}%` },
+          ]}
+        />
       </View>
 
-      {state.status === "loading" && <Text style={styles.centered}>{t("common.loading")}</Text>}
+      {state.status === "loading" && (
+        <Text style={styles.centered}>{t("common.loading")}</Text>
+      )}
       {state.status === "error" && (
         <View style={styles.errorBlock}>
           <Text>{t(`error.${state.code}`)}</Text>
@@ -102,6 +147,7 @@ export function ReaderScreen() {
                 newUnitIds={newUnitIds}
                 words={words}
                 settings={settings}
+                layout={layout}
                 selectedKey={selectedKey}
                 reportingSentenceId={report.sentenceId}
                 onTap={tap}
@@ -156,7 +202,11 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: colors.segment,
   },
-  progressFill: { height: "100%", borderRadius: 2, backgroundColor: colors.accent },
+  progressFill: {
+    height: "100%",
+    borderRadius: 2,
+    backgroundColor: colors.accent,
+  },
   content: { padding: spacing.xl, paddingBottom: CARD_SPACE },
   paragraph: { marginBottom: spacing.lg },
   centered: { textAlign: "center", marginTop: spacing.xxl },

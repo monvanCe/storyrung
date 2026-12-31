@@ -9,6 +9,9 @@ export function useReaderSettings(): {
   settings: ReaderSettings;
   update: (patch: Partial<ReaderSettings>) => void;
 } {
-  const settings = useSyncExternalStore(subscribeReaderSettings, getReaderSettings);
+  const settings = useSyncExternalStore(
+    subscribeReaderSettings,
+    getReaderSettings,
+  );
   return { settings, update: updateReaderSettings };
 }
