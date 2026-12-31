@@ -16,6 +16,13 @@ jest.mock("expo-secure-store", () => {
     deleteItemAsync: async (key: string) => void store.delete(key),
   };
 });
+jest.mock("@/core/localization/storage", () => {
+  const store = new Map<string, string>();
+  return {
+    readSetting: (key: string) => store.get(key) ?? null,
+    writeSetting: (key: string, value: string) => void store.set(key, value),
+  };
+});
 jest.mock("expo-sqlite/kv-store", () => {
   const store = new Map<string, string>();
   return {

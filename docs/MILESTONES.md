@@ -47,7 +47,9 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Durup Ömer'in onayını bekle.**
 
 - **Notlar:**
-  - Bulutta simülatör yok. Açılış akışı (`BootstrapGate` + `useBootstrap`: config, languages, misafir oturumu, `/v1/me` → oturum) jest'te gerçek kodla çalıştırıldı (`tests/bootstrap.test.tsx`; native modüller sahtelendi). Migration SQL'i Node'un yerleşik SQLite'ında çalıştırıldı (`tests/migrations.test.ts`). Gerçek cihazda font yükleme, expo-sqlite ve ekran görünümü hâlâ denenmedi.
+  - Bulutta simülatör yok. Açılış akışı (`BootstrapGate` + `useBootstrap`: config, languages, misafir oturumu, `/v1/me` → oturum) jest'te gerçek kodla çalıştırıldı (`tests/bootstrap.test.tsx`; native modüller sahtelendi). Migration SQL'i Node'un yerleşik SQLite'ında çalıştırıldı (`tests/migrations.test.ts`). Gerçek cihazda expo-sqlite ve native görünüm denenmedi.
+  - Web (Chromium, 390×844) üzerinde açılış çalıştı: font, config, languages, misafir oturumu, `Home` yer tutucusu temayla göründü (react-native-web, react-dom, @expo/metro-runtime eklendi, Ömer onayladı). Web'de SQLite ve SecureStore çalışmadığı için `*.web.ts` yedekleri var (localStorage); bu yalnızca demo içindir, SQLite'ın web'deki karşılığı gerekirse sonraki milestone'larda ayrıca karar verilecek.
+  - `app.config.js` yalnızca `EXPO_BASE_URL` verilirse web için alt yol (`baseUrl`) ekler.
   - Doğrulama kutusu açık: `expo-doctor` 18/20, kalan ikisi bu ortamdan Expo sunucularına erişilemediği için (M1 ile aynı). `tsc`, eslint, jest (29 test), `expo export` hatasız.
   - Mock kontrolleri: `core/shared/api/mock/controls.ts` (`failNext`, `expireMockAccessTokens`, `EXPO_PUBLIC_MOCK_DELAY_MS`, `EXPO_PUBLIC_MOCK_LANGUAGES=single|multi`).
   - Migration'lar `PRAGMA user_version` ile elle yazılmış SQL dizisi (`core/shared/db/migrations.ts`); drizzle-kit ve TanStack Query henüz kurulmadı, ihtiyaç doğunca eklenecek.

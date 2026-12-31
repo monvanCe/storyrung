@@ -1,7 +1,7 @@
 import { getLocales } from "expo-localization";
-import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
 import en from "./en.json";
+import { readSetting, writeSetting } from "./storage";
 import tr from "./tr.json";
 
 export const LANGUAGE = { TR: "tr", EN: "en" } as const;
@@ -18,7 +18,7 @@ function isSupported(code: string | null | undefined): code is LanguageCode {
 }
 
 function detectInitialLanguage(): LanguageCode {
-  const saved = Storage.getItemSync(STORAGE_KEY);
+  const saved = readSetting(STORAGE_KEY);
   if (isSupported(saved)) return saved;
   return getLocales()[0]?.languageCode === LANGUAGE.TR ? LANGUAGE.TR : LANGUAGE.EN;
 }
@@ -32,7 +32,7 @@ export function getUiLanguage(): LanguageCode {
 export function setUiLanguage(code: LanguageCode): void {
   if (!isSupported(code) || code === current) return;
   current = code;
-  Storage.setItemSync(STORAGE_KEY, code);
+  writeSetting(STORAGE_KEY, code);
   listeners.forEach((listener) => listener());
 }
 
