@@ -54,6 +54,7 @@ export const chapterProgress = sqliteTable("chapter_progress", {
   newWordTapCount: integer("new_word_tap_count").notNull().default(0),
   questionsCorrect: integer("questions_correct"),
   questionsTotal: integer("questions_total"),
+  tappedUnitIds: text("tapped_unit_ids").notNull().default("[]"),
   updatedAt: text("updated_at").notNull(),
 });
 

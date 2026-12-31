@@ -27,5 +27,9 @@ export const colors = {
   lampSoft: "#1B2540",
   lampWarm: "#3A3324",
   lampBase: "#18192A",
+  success: "#1D3A2E",
+  successBorder: "#6FCF97",
+  danger: "#3A1F22",
+  dangerBorder: "#E58A8A",
   overlay: "rgba(5, 8, 16, 0.6)",
 } as const;

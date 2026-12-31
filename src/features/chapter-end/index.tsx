@@ -1,4 +1,1 @@
-import { Placeholder } from "@/core/shared/ui";
-
-export const ChapterEnd = () => <Placeholder name="ChapterEnd" />;
-export const BookDone = () => <Placeholder name="BookDone" />;
+export { ChapterEndScreen as ChapterEnd } from "./components/chapter-end-screen";

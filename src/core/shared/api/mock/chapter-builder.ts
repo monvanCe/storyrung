@@ -84,6 +84,9 @@ export function buildChapter(params: {
   dictionary: Dictionary;
   newUnitIds: string[];
   glossLanguage: LanguageCode;
+  questions?: ChapterQuestion[];
+  variant?: "standard" | "easier";
+  parentChapterId?: string;
 }): Chapter {
   const glosses = new Map<string, Gloss>();
   let sentenceCounter = 0;
@@ -106,12 +109,12 @@ export function buildChapter(params: {
     language: "en",
     glossLanguage: params.glossLanguage,
     level: params.level,
-    variant: "standard",
-    parentChapterId: null,
+    variant: params.variant ?? "standard",
+    parentChapterId: params.parentChapterId ?? null,
     wordCount,
     paragraphs,
     glosses: [...glosses.values()],
-    questions: [],
+    questions: params.questions ?? [],
     newUnitIds: params.newUnitIds,
     recurringUnitIds: [],
     publishedAt: "2026-12-01T08:00:00.000Z",
