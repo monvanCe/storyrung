@@ -44,5 +44,8 @@
   "readerSettings.newWordUnderline": "Dot-underline new words",
   "readerSettings.on": "On",
   "readerSettings.off": "Off",
-  "home.demoTitle": "Demo story (temporary, removed in M5)"
+  "home.demoTitle": "Demo story (temporary, removed in M5)",
+  "readerSettings.font": "Font",
+  "readerSettings.fontLiterata": "Literata",
+  "readerSettings.fontInter": "Inter"
 }

@@ -77,7 +77,8 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - Home'daki bölüm butonları geçici (okuyucuyu açmak için `features/home/consts/demo.ts`); M5'te gerçek ana ekranla değişecek.
   - Web'de SQLite olmadığı için bölümler/kelimeler `core/shared/db/*.web.ts` ile bellekte tutulur (sayfa yenilenince kaybolur); ayarlar localStorage'da. Native'de SQLite (migration 2: `chapters.etag`).
   - Okuma olayları (`word_tapped`, `word_marked`, `chapter_started`) outbox'a yazılıyor; göndermek M8'de. `word_seen` kuralı (`applySeenInChapter`) hazır ve testli, bölüm sonunda M4 kullanacak.
-  - Tasarımla plan farkı: tasarımdaki "yazı tipi (Literata/Inter)" seçimi planın `ReaderSettings` tipinde yok, eklemedim; planın "yeni kelime altı noktalı" anahtarı tasarımda yok, ayarlara ekledim.
+  - Okuma yazı tipi seçeneği (`readingFont`: Literata varsayılan, Inter) Ömer'in isteğiyle ve tasarıma uygun eklendi; Drive'daki planın `ReaderSettings` tipinde ve Gece kütüphanesi satırında bu seçenek yazmıyor (plan 30 Aralık 16:18'den beri değişmedi), plan güncellenmeli. Literata/Inter'in desteklemediği yazı sistemlerinde sistem yazı tipine düşme henüz yok (v1 hedef dili İngilizce); hedef dil listesi çoğalınca eklenecek.
+  - Planın "yeni kelime altı noktalı" anahtarı tasarımda yok, ayarlara ekledim.
   - Android'de `textDecorationStyle: dotted` desteklenmez, yeni kelime altı düz çizgi görünebilir (iOS ve web'de noktalı).
   - `MeaningCardModel.baseMeaning` M7'ye kadar `null` (genel anlam `GET /v1/words/:unitId` ile gelecek).
 

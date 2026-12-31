@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { Text as NativeText } from "react-native";
 import { colors, fonts } from "@/core/shared/theme";
-import { BASE_FONT_SIZE, LINE_HEIGHTS } from "../consts/reader-defaults";
+import { BASE_FONT_SIZE, LINE_HEIGHTS, READING_FONTS } from "../consts/reader-defaults";
 import { buildSegments } from "../utils/build-segments";
 
 interface Props {
@@ -23,7 +23,7 @@ function ParagraphTextBase({ paragraph, newUnitIds, words, settings, selectedKey
   return (
     <NativeText
       style={{
-        fontFamily: fonts.reading,
+        fontFamily: fonts[READING_FONTS[settings.readingFont]],
         fontSize,
         lineHeight: fontSize * LINE_HEIGHTS[settings.lineHeight],
         color: colors.text,

@@ -44,5 +44,8 @@
   "readerSettings.newWordUnderline": "Yeni kelimelerin altını noktala",
   "readerSettings.on": "Açık",
   "readerSettings.off": "Kapalı",
-  "home.demoTitle": "Demo hikaye (geçici, M5'te kalkacak)"
+  "home.demoTitle": "Demo hikaye (geçici, M5'te kalkacak)",
+  "readerSettings.font": "Yazı tipi",
+  "readerSettings.fontLiterata": "Literata",
+  "readerSettings.fontInter": "Inter"
 }

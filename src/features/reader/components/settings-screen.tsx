@@ -10,6 +10,7 @@ import {
   FONT_SCALE_STEP,
   LINE_HEIGHTS,
   PREVIEW_TEXT,
+  READING_FONTS,
 } from "../consts/reader-defaults";
 import { useReaderSettings } from "../hooks/use-reader-settings";
 import { ChoiceRow } from "./choice-row";
@@ -38,7 +39,7 @@ export function ReaderSettingsScreen() {
         style={{
           paddingHorizontal: spacing.xl,
           paddingTop: spacing.xl,
-          fontFamily: fonts.reading,
+          fontFamily: fonts[READING_FONTS[settings.readingFont]],
           fontSize,
           lineHeight: fontSize * LINE_HEIGHTS[settings.lineHeight],
         }}
@@ -71,6 +72,15 @@ export function ReaderSettingsScreen() {
           </View>
         </View>
 
+        <ChoiceRow
+          label={t("readerSettings.font")}
+          selected={settings.readingFont}
+          onSelect={(readingFont) => update({ readingFont })}
+          options={[
+            { value: "literata", label: t("readerSettings.fontLiterata") },
+            { value: "inter", label: t("readerSettings.fontInter") },
+          ]}
+        />
         <ChoiceRow
           label={t("readerSettings.lineHeight")}
           selected={settings.lineHeight}
