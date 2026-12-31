@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M1**
+**Şu anki milestone: M2**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -39,14 +39,22 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** `core/shared/theme` (taslaktan renk, Fraunces/Literata/Inter, boşluk, köşe, ışık, hareket), `core/shared/ui` (Button, IconButton, Sheet, Modal, Toast, Screen, Text, DynamicSvg, Glow), `core/shared/api` (http-client: başlıklar, 401'de refresh, `ApiError`, ETag/304; `mock/` yönlendirici ve fixture'lar), `core/shared/types` (bölüm 5), `core/shared/db` (Drizzle şeması, migration'lar, outbox tablosu), `core/shared/session`, `core/bootstrap`, `core/localization` (tr.json, en.json).
 - **Testler:** http-client'ın 401 → refresh → tekrar deneme akışı; `ApiError` ayrıştırma.
 - **Bitti kriterleri:**
-  - [ ] Ekranlar sabit renk ya da boyut yazmıyor, hepsi temadan
-  - [ ] Mock modunda açılışta misafir oturumu oluşuyor ve `GET /v1/me` cevabı oturuma yazılıyor
-  - [ ] `EXPO_PUBLIC_API_MODE` ile mock / live geçişi tek değişken
-  - [ ] Arayüz metinleri `t` ile, tr ve en dosyalarından
+  - [x] Ekranlar sabit renk ya da boyut yazmıyor, hepsi temadan
+  - [x] Mock modunda açılışta misafir oturumu oluşuyor ve `GET /v1/me` cevabı oturuma yazılıyor
+  - [x] `EXPO_PUBLIC_API_MODE` ile mock / live geçişi tek değişken
+  - [x] Arayüz metinleri `t` ile, tr ve en dosyalarından
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
 - **Notlar:**
+  - Bulutta simülatör yok. Açılış akışı (`BootstrapGate` + `useBootstrap`: config, languages, misafir oturumu, `/v1/me` → oturum) jest'te gerçek kodla çalıştırıldı (`tests/bootstrap.test.tsx`; native modüller sahtelendi). Migration SQL'i Node'un yerleşik SQLite'ında çalıştırıldı (`tests/migrations.test.ts`). Gerçek cihazda expo-sqlite ve native görünüm denenmedi.
+  - Web (Chromium, 390×844) üzerinde açılış çalıştı: font, config, languages, misafir oturumu, `Home` yer tutucusu temayla göründü (react-native-web, react-dom, @expo/metro-runtime eklendi, Ömer onayladı). Web'de SQLite ve SecureStore çalışmadığı için `*.web.ts` yedekleri var (localStorage); bu yalnızca demo içindir, SQLite'ın web'deki karşılığı gerekirse sonraki milestone'larda ayrıca karar verilecek.
+  - `app.config.js` yalnızca `EXPO_BASE_URL` verilirse web için alt yol (`baseUrl`) ekler.
+  - Doğrulama kutusu açık: `expo-doctor` 18/20, kalan ikisi bu ortamdan Expo sunucularına erişilemediği için (M1 ile aynı). `tsc`, eslint, jest (29 test), `expo export` hatasız.
+  - Mock kontrolleri: `core/shared/api/mock/controls.ts` (`failNext`, `expireMockAccessTokens`, `EXPO_PUBLIC_MOCK_DELAY_MS`, `EXPO_PUBLIC_MOCK_LANGUAGES=single|multi`).
+  - Migration'lar `PRAGMA user_version` ile elle yazılmış SQL dizisi (`core/shared/db/migrations.ts`); drizzle-kit ve TanStack Query henüz kurulmadı, ihtiyaç doğunca eklenecek.
+  - Bölüm 5'teki yalnızca feature'a ait tipler (reader, level vb.) ilgili milestone'larda eklenecek; ortak ve API tipleri `core/shared/types` altında.
+  - Şu an `ApiException` sınıfı, plandaki `ApiError` arayüzüyle çakışmasın diye bu adı taşıyor. Ağ hatası için `NETWORK` kodu istemci tarafında eklendi.
 
 ### M3 · Okuyucu ve kelime kartı
 - **Hedef:** Uygulamanın kalbi: bir bölümü açıp her kelimeye ve ifadeye dokunarak anlamını görmek.

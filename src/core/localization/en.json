@@ -1,0 +1,21 @@
+{
+  "common.loading": "Loading",
+  "common.retry": "Try again",
+  "common.close": "Close",
+  "bootstrap.failed": "The app could not start.",
+  "error.VALIDATION": "Something is wrong with the information sent.",
+  "error.UNAUTHORIZED": "Your session has ended. Please sign in again.",
+  "error.FORBIDDEN": "You don't have access to this content.",
+  "error.FORBIDDEN_PLAN": "This feature is part of Premium.",
+  "error.NOT_PUBLISHED": "This chapter isn't open yet.",
+  "error.NOT_FOUND": "We couldn't find what you were looking for.",
+  "error.IDENTITY_IN_USE": "This account is linked to another user.",
+  "error.CONFLICT": "That couldn't be completed right now, try again.",
+  "error.MODERATION_REJECTED": "This idea doesn't fit our content rules.",
+  "error.UPGRADE_REQUIRED": "Update the app to continue.",
+  "error.QUOTA_EXCEEDED": "You've used today's allowance.",
+  "error.RATE_LIMITED": "Too many tries, wait a moment.",
+  "error.INTERNAL": "Something went wrong. Try again in a bit.",
+  "error.UNAVAILABLE": "The server can't be reached right now.",
+  "error.NETWORK": "Check your internet connection."
+}
