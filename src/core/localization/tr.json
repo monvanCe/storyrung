@@ -1,0 +1,21 @@
+{
+  "common.loading": "Yükleniyor",
+  "common.retry": "Tekrar dene",
+  "common.close": "Kapat",
+  "bootstrap.failed": "Uygulama açılamadı.",
+  "error.VALIDATION": "Gönderilen bilgilerde bir sorun var.",
+  "error.UNAUTHORIZED": "Oturumun sona erdi. Lütfen tekrar giriş yap.",
+  "error.FORBIDDEN": "Bu içeriğe erişimin yok.",
+  "error.FORBIDDEN_PLAN": "Bu özellik Premium planda.",
+  "error.NOT_PUBLISHED": "Bu bölüm henüz açılmadı.",
+  "error.NOT_FOUND": "Aradığın içerik bulunamadı.",
+  "error.IDENTITY_IN_USE": "Bu hesap başka bir kullanıcıya bağlı.",
+  "error.CONFLICT": "İşlem şu an tamamlanamadı, tekrar dene.",
+  "error.MODERATION_REJECTED": "Bu fikir içerik kurallarımıza uymuyor.",
+  "error.UPGRADE_REQUIRED": "Devam etmek için uygulamayı güncelle.",
+  "error.QUOTA_EXCEEDED": "Bugünkü hakkın doldu.",
+  "error.RATE_LIMITED": "Çok sık denedin, biraz bekle.",
+  "error.INTERNAL": "Bir şeyler ters gitti. Biraz sonra tekrar dene.",
+  "error.UNAVAILABLE": "Sunucuya şu an ulaşılamıyor.",
+  "error.NETWORK": "İnternet bağlantını kontrol et."
+}

@@ -1,14 +1,15 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Screen } from "./screen";
+import { Text } from "./text";
 
 export function Placeholder({ name }: { name: string }) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>{name}</Text>
-    </View>
+    <Screen>
+      <View style={styles.center}>
+        <Text variant="heading">{name}</Text>
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000" },
-  text: { color: "#fff" },
-});
+const styles = StyleSheet.create({ center: { flex: 1, alignItems: "center", justifyContent: "center" } });
