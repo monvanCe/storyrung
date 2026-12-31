@@ -1,7 +1,7 @@
 import { getLocales } from "expo-localization";
 import { useSyncExternalStore } from "react";
 import en from "./en.json";
-import { readSetting, writeSetting } from "./storage";
+import { readSetting, writeSetting } from "../shared/db";
 import tr from "./tr.json";
 
 export const LANGUAGE = { TR: "tr", EN: "en" } as const;

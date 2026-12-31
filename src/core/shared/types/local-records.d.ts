@@ -7,6 +7,7 @@ interface LocalChapterRecord {
   sizeBytes: number;
   pinned: boolean;              // kullanıcı "çevrimdışı sakla" dedi mi
   glossLanguage: LanguageCode;  // saklanan anlamların dili; ana dil değişince yeniden indirilir
+  etag: string | null;         // sunucunun ETag değeri; yeniden doğrulamada If-None-Match olarak gider
 }
 
 interface LocalMeta {

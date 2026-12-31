@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M2**
+**Şu anki milestone: M3**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -63,14 +63,24 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** `shared/chapter-download` (getStory, getChapter, yerelde saklama), `shared/word-card` (anlam kartı, Biliyorum/Öğreniyorum), `shared/word-progress` (karşılaşma kuralları, olay üretimi), Reader token render, ifadelerin tek birim seçilmesi, okuma olaylarının outbox'a yazılması (göndermek M8'de).
 - **Testler:** karşılaşma kuralları: 5 karşılaşmada "biliyorum", dokunma sayacı sıfırlar, bölüm başına bir kez sayılır, elle seçilen durum kazanır.
 - **Bitti kriterleri:**
-  - [ ] Mock bölümde her kelime ve ifade dokunulabilir, kart ana dilde cümle içi anlamı gösteriyor
-  - [ ] Yeni kelimelerde noktalı alt çizgi
-  - [ ] Okuma ayarları (yazı boyutu, satır aralığı, lamba ışığı) kalıcı
+  - [x] Mock bölümde her kelime ve ifade dokunulabilir, kart ana dilde cümle içi anlamı gösteriyor
+  - [x] Yeni kelimelerde noktalı alt çizgi
+  - [x] Okuma ayarları (yazı boyutu, satır aralığı, lamba ışığı) kalıcı
   - [ ] Uzun bölümde kaydırma akıcı
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
 - **Notlar:**
+  - Web'de (Chromium, mock) denendi: bölüm açılıyor, kelime ve ifade (`gave up`) tek birim olarak dokunuluyor, kart ana dilde anlamı gösteriyor, Biliyorum/Öğreniyorum çalışıyor, ayarlar kalıcı (sayfa yenilense de). "Uzun bölümde akıcı" kutusu açık: web'de takılma görülmedi (FlatList ile pencereleme, 40 paragraf), ama telefonda denenmedi.
+  - Doğrulama kutusu açık: `expo-doctor` yine ağ yüzünden 18/20; `tsc`, eslint, jest (43 test) ve `expo export` (iOS, Android, web) hatasız.
+  - Mock bölümler `core/shared/api/mock/story-lantern.ts` (kısa: The Lantern, uzun: The Long Night, `chapter-builder.ts` işaretlemeden üretir). Mock yalnızca Türkçe anlam üretir.
+  - Home'daki bölüm butonları geçici (okuyucuyu açmak için `features/home/consts/demo.ts`); M5'te gerçek ana ekranla değişecek.
+  - Web'de SQLite olmadığı için bölümler/kelimeler `core/shared/db/*.web.ts` ile bellekte tutulur (sayfa yenilenince kaybolur); ayarlar localStorage'da. Native'de SQLite (migration 2: `chapters.etag`).
+  - Okuma olayları (`word_tapped`, `word_marked`, `chapter_started`) outbox'a yazılıyor; göndermek M8'de. `word_seen` kuralı (`applySeenInChapter`) hazır ve testli, bölüm sonunda M4 kullanacak.
+  - Okuma yazı tipi seçeneği (`readingFont`: Literata varsayılan, Inter) Ömer'in isteğiyle ve tasarıma uygun eklendi; Drive'daki planın `ReaderSettings` tipinde ve Gece kütüphanesi satırında bu seçenek yazmıyor (plan 30 Aralık 16:18'den beri değişmedi), plan güncellenmeli. Literata/Inter'in desteklemediği yazı sistemlerinde sistem yazı tipine düşme henüz yok (v1 hedef dili İngilizce); hedef dil listesi çoğalınca eklenecek.
+  - Planın "yeni kelime altı noktalı" anahtarı tasarımda yok, ayarlara ekledim.
+  - Android'de `textDecorationStyle: dotted` desteklenmez, yeni kelime altı düz çizgi görünebilir (iOS ve web'de noktalı).
+  - `MeaningCardModel.baseMeaning` M7'ye kadar `null` (genel anlam `GET /v1/words/:unitId` ile gelecek).
 
 ### M4 · Bölüm sonu, kolaylaştır ve cümle bildirme
 - **Hedef:** Bir bölümü bitirme deneyimi tamam.

@@ -1,0 +1,27 @@
+import { eq } from "drizzle-orm";
+import { db } from "./client";
+import { chapters, series, stories } from "./schema";
+
+export async function getChapterRecord(id: string): Promise<LocalChapterRecord | null> {
+  const rows = await db.select().from(chapters).where(eq(chapters.id, id)).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function saveChapterRecord(record: LocalChapterRecord): Promise<void> {
+  await db.insert(chapters).values(record).onConflictDoUpdate({ target: chapters.id, set: record });
+}
+
+export async function getStoryJson(id: string): Promise<string | null> {
+  const rows = await db.select().from(stories).where(eq(stories.id, id)).limit(1);
+  return rows[0]?.json ?? null;
+}
+
+export async function saveStoryJson(id: string, json: string): Promise<void> {
+  const row = { id, json, updatedAt: new Date().toISOString() };
+  await db.insert(stories).values(row).onConflictDoUpdate({ target: stories.id, set: row });
+}
+
+export async function saveSeriesJson(id: string, json: string): Promise<void> {
+  const row = { id, json, updatedAt: new Date().toISOString() };
+  await db.insert(series).values(row).onConflictDoUpdate({ target: series.id, set: row });
+}

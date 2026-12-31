@@ -1,6 +1,6 @@
 export { ApiException } from "./api-exception";
 export { API_MODE } from "./env";
-export { http, onSessionExpired } from "./http-client";
+export { http, send, onSessionExpired } from "./http-client";
 export { setRequestContext } from "./request-context";
 export { getTokens, clearTokens } from "./token-store";
 export { getConfig } from "./config-api";

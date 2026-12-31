@@ -18,7 +18,7 @@ export function DynamicSvg({
   viewBox = "0 0 24 24",
 }: Props) {
   return (
-    <Svg width={size} height={size} viewBox={viewBox} fill="none" accessibilityElementsHidden>
+    <Svg width={size} height={size} viewBox={viewBox} fill="none" aria-hidden>
       {paths.map((d) => (
         <Path key={d} d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
       ))}

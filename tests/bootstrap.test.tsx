@@ -16,13 +16,6 @@ jest.mock("expo-secure-store", () => {
     deleteItemAsync: async (key: string) => void store.delete(key),
   };
 });
-jest.mock("@/core/localization/storage", () => {
-  const store = new Map<string, string>();
-  return {
-    readSetting: (key: string) => store.get(key) ?? null,
-    writeSetting: (key: string, value: string) => void store.set(key, value),
-  };
-});
 jest.mock("expo-sqlite/kv-store", () => {
   const store = new Map<string, string>();
   return {
@@ -56,6 +49,8 @@ jest.mock("@/core/shared/db", () => {
   const meta = new Map<string, string>();
   return {
     runMigrations: jest.fn(),
+    readSetting: () => null,
+    writeSetting: () => undefined,
     getMeta: async (key: string) => meta.get(key) ?? null,
     setMeta: async (key: string, value: string) => void meta.set(key, value),
   };
