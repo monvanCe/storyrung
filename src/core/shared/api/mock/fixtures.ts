@@ -13,8 +13,8 @@ export const configFixture: AppConfig = {
   termsUrl: "https://example.com/terms",
 };
 
-const tr: LanguageOption = { code: "tr", name: "Türkçe", flagEmoji: "🇹🇷" };
-const en: LanguageOption = { code: "en", name: "English", flagEmoji: "🇬🇧" };
+const tr: LanguageOption = { code: "tr", name: "Türkçe", flagEmoji: "🇹🇷", script: "Latn", direction: "ltr" };
+const en: LanguageOption = { code: "en", name: "English", flagEmoji: "🇬🇧", script: "Latn", direction: "ltr" };
 
 export const languagesSingleFixture: LanguagesResponse = {
   native: [tr],
@@ -40,6 +40,7 @@ export function buildProfile(selection: LanguageSelection & { uiLanguage: Langua
     isAnonymous: true,
     displayName: null,
     level: "A1",
+    levelsByLanguage: {},
     nativeLanguage: selection.nativeLanguage,
     targetLanguage: selection.targetLanguage,
     uiLanguage: selection.uiLanguage,

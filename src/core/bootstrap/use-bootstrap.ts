@@ -76,6 +76,7 @@ export function useBootstrap(): { ready: boolean; failed: boolean; retry: () => 
             nativeLanguage: config.defaultLanguages.native,
             targetLanguage: config.defaultLanguages.target,
             uiLanguage: getUiLanguage(),
+            analyticsConsent: false,
           });
           hasSession = true;
         }
