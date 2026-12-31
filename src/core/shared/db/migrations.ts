@@ -69,4 +69,7 @@ export const migrations: string[] = [
     value TEXT NOT NULL
   );
   `,
+  `
+  ALTER TABLE chapters ADD COLUMN etag TEXT;
+  `,
 ];

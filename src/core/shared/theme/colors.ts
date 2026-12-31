@@ -20,5 +20,12 @@ export const colors = {
   accentDim: "#C9A55E",
   accentSurface: "#3A2F1C",
   onAccent: "#1A1408",
+  card: "#18223C",
+  cardBorder: "#3B4770",
+  inputSurface: "#101830",
+  lampOff: "#0B1120",
+  lampSoft: "#1B2540",
+  lampWarm: "#3A3324",
+  lampBase: "#18192A",
   overlay: "rgba(5, 8, 16, 0.6)",
 } as const;

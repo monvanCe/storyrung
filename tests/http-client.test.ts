@@ -1,5 +1,5 @@
 import { ApiException } from "@/core/shared/api/api-exception";
-import { http, onSessionExpired } from "@/core/shared/api/http-client";
+import { http, onSessionExpired, send } from "@/core/shared/api/http-client";
 import { expireMockAccessTokens, failNext, resetMock } from "@/core/shared/api/mock/controls";
 import { clearTokens, getTokens } from "@/core/shared/api/token-store";
 import { createGuest } from "@/core/shared/api/auth-api";
@@ -67,6 +67,18 @@ describe("http-client", () => {
   });
 
   it("bilinmeyen uç 404 NOT_FOUND döner", async () => {
-    await expect(http.get("/nope", { auth: false })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await createGuest(selection);
+    await expect(http.get("/nope")).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("bölüm ETag ile gelir, aynı ETag ile 304 döner", async () => {
+    await createGuest(selection);
+    const first = await send<Chapter>("GET", "/chapters/mock-chapter-lantern-1");
+    expect(first.data?.paragraphs.length).toBeGreaterThan(0);
+    expect(first.etag).toBeTruthy();
+    const second = await send<Chapter>("GET", "/chapters/mock-chapter-lantern-1", {
+      ifNoneMatch: first.etag ?? undefined,
+    });
+    expect(second).toMatchObject({ status: 304, data: null });
   });
 });

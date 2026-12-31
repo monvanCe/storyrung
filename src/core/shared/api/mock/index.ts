@@ -1,5 +1,13 @@
 import { mockState } from "./controls";
 import {
+  buildLongChapter,
+  buildShortChapter,
+  buildStoryDetail,
+  MOCK_CHAPTER_LONG_ID,
+  MOCK_CHAPTER_SHORT_ID,
+  MOCK_STORY_ID,
+} from "./story-lantern";
+import {
   buildMe,
   buildProfile,
   configFixture,
@@ -73,8 +81,27 @@ function route(method: string, path: string, headers: Record<string, string>, bo
       if (!hasValidAccess(headers) || !mockState.profile) return error(401, "UNAUTHORIZED");
       return json(200, buildMe(mockState.profile));
     default:
-      return error(404, "NOT_FOUND");
+      return routeContent(method, path, headers);
   }
+}
+
+function routeContent(method: string, path: string, headers: Record<string, string>): Response {
+  if (method !== "GET") return error(404, "NOT_FOUND");
+  if (!hasValidAccess(headers) || !mockState.profile) return error(401, "UNAUTHORIZED");
+
+  if (path === `/stories/${MOCK_STORY_ID}`) return json(200, buildStoryDetail());
+
+  const chapterId = path.match(/^\/chapters\/([^/]+)$/)?.[1];
+  if (chapterId === MOCK_CHAPTER_SHORT_ID || chapterId === MOCK_CHAPTER_LONG_ID) {
+    // Mock yalnızca Türkçe anlam üretir; ana dil başka olsa da glossLanguage dürüstçe "tr" döner.
+    const glossLanguage: LanguageCode = "tr";
+    const etag = `"${chapterId}-v1-${glossLanguage}"`;
+    if (headers["If-None-Match"] === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
+    const chapter =
+      chapterId === MOCK_CHAPTER_SHORT_ID ? buildShortChapter(glossLanguage) : buildLongChapter(glossLanguage);
+    return json(200, chapter, { ETag: etag });
+  }
+  return error(404, "NOT_FOUND");
 }
 
 function sleep(ms: number): Promise<void> {

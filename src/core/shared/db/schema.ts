@@ -9,6 +9,7 @@ export const chapters = sqliteTable("chapters", {
   sizeBytes: integer("size_bytes").notNull(),
   pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
   glossLanguage: text("gloss_language").notNull(),
+  etag: text("etag"),
 });
 
 export const stories = sqliteTable("stories", {

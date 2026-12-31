@@ -16,6 +16,8 @@ export const fontSizes = {
   title: 17,
   heading: 22,
   display: 34,
+  headword: 26,
+  micro: 11,
 } as const;
 
 export const lineHeights = {

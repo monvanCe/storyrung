@@ -1,4 +1,2 @@
-import { Placeholder } from "@/core/shared/ui";
-
-export const Reader = () => <Placeholder name="Reader" />;
-export const ReaderSettings = () => <Placeholder name="ReaderSettings" />;
+export { ReaderScreen as Reader } from "./components/reader-screen";
+export { ReaderSettingsScreen as ReaderSettings } from "./components/settings-screen";
