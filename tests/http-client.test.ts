@@ -13,7 +13,7 @@ jest.mock("expo-secure-store", () => {
   };
 });
 
-const selection = { nativeLanguage: "tr", targetLanguage: "en", uiLanguage: "tr" };
+const selection = { nativeLanguage: "tr", targetLanguage: "en", uiLanguage: "tr", analyticsConsent: false };
 
 beforeEach(async () => {
   resetMock();

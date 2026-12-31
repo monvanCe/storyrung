@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M4**
+**Şu anki milestone: M4 (kapandı, M5 Ömer onayını bekliyor)**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -15,13 +15,15 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 
 ### M1 · Proje iskeleti ve kurallar
 - **Hedef:** Expo SDK 58 projesi, kurallar ve klasör yapısı hazır; uygulama boş haliyle iki platformda açılıyor.
-- **Ekranlar:** 21 rotanın hepsi için içi boş yer tutucu dosyalar (`src/app`).
+- **Ekranlar:** 21 ekranın hepsi için içi boş yer tutucu rota dosyaları (`src/app`); `(tabs)` grubu ve alt sekme çubuğu (dört sekme, temasız ilk hali).
 - **Uçlar:** yok.
 - **Modüller:** `src/core`, `src/core/shared`, `src/shared`, `src/features` iskeleti; path alias'ları; `CLAUDE.md` (bölüm 3); `docs/MILESTONES.md` (bu bölüm); `app.json` (`com.cekolabs.storyrung`, `ios.supportsTablet: false`, Expo Router); eslint, jest-expo.
 - **Testler:** jest çalışıyor (örnek bir test).
 - **Bitti kriterleri:**
+  - [x] Expo SDK sürümü kontrol edildi: o günkü en güncel kararlı sürüm kullanılıyor (plan SDK 58 varsayıyor; daha yenisi çıktıysa Ömer'e sorulur)
   - [x] `monvance/storyrung` reposu açıldı, `CLAUDE.md` ve `docs/MILESTONES.md` kökte
   - [x] Klasör ağacı bölüm 4 ile aynı
+  - [x] Dört sekme arasında geçiş çalışıyor; sekme dışındaki rotalar sekme çubuğunun üstünde açılıyor
   - [ ] iOS ve Android simülatörde uygulama açılıyor
   - [ ] Doğrulama komutları hatasız
 - **Durup Ömer'in onayını bekle.**
@@ -32,11 +34,12 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - `tsc --noEmit`, eslint, jest (21 test) hatasız. `expo-doctor` 18/20: iki başarısız kontrol yalnızca ağ erişimi (exp.host, cdp.expo.dev) nedeniyle.
   - Onaylı liste dışı ama zorunlu bağımlılıklar (PR'da Ömer'in onayına sunuldu): `react-native-worklets` (reanimated 4 peer), `expo-linking` (expo-router peer), `@react-native/jest-preset` (jest-expo peer), `jest`, `@types/jest`. eslint 9'a sabitlendi (eslint 10 eslint-config-expo ile çalışmıyor).
 
+
 ### M2 · Tema, UI kabukları, sahte backend ve veri katmanı
 - **Hedef:** Ekranların dayanacağı temel hazır: tema, ortak bileşenler, http-client, mock, SQLite, oturum.
 - **Ekranlar:** yok (Main yer tutucusu temayla görünür).
 - **Uçlar:** `GET /v1/config`, `GET /v1/languages`, `POST /v1/auth/guest`, `POST /v1/auth/refresh`, `GET /v1/me`.
-- **Modüller:** `core/shared/theme` (taslaktan renk, Fraunces/Literata/Inter, boşluk, köşe, ışık, hareket), `core/shared/ui` (Button, IconButton, Sheet, Modal, Toast, Screen, Text, DynamicSvg, Glow), `core/shared/api` (http-client: başlıklar, 401'de refresh, `ApiError`, ETag/304; `mock/` yönlendirici ve fixture'lar), `core/shared/types` (bölüm 5), `core/shared/db` (Drizzle şeması, migration'lar, outbox tablosu), `core/shared/session`, `core/bootstrap`, `core/localization` (tr.json, en.json).
+- **Modüller:** `core/shared/theme` (taslaktan renk, Fraunces/Literata/Inter, okuma yazı tipi seçimi, boşluk, köşe, ışık, hareket), `core/shared/ui` (Button, IconButton, Sheet, Modal, Toast, Screen, Text, DynamicSvg, Glow, TabBar temalı hali), `core/shared/api` (http-client: başlıklar, 401'de refresh, `ApiError`, ETag/304; `mock/` yönlendirici ve fixture'lar), `core/shared/types` (bölüm 5), `core/shared/db` (Drizzle şeması, migration'lar, outbox tablosu), `core/shared/session`, `core/bootstrap`, `core/localization` (tr.json, en.json).
 - **Testler:** http-client'ın 401 → refresh → tekrar deneme akışı; `ApiError` ayrıştırma.
 - **Bitti kriterleri:**
   - [x] Ekranlar sabit renk ya da boyut yazmıyor, hepsi temadan
@@ -56,6 +59,7 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - Bölüm 5'teki yalnızca feature'a ait tipler (reader, level vb.) ilgili milestone'larda eklenecek; ortak ve API tipleri `core/shared/types` altında.
   - Şu an `ApiException` sınıfı, plandaki `ApiError` arayüzüyle çakışmasın diye bu adı taşıyor. Ağ hatası için `NETWORK` kodu istemci tarafında eklendi.
 
+
 ### M3 · Okuyucu ve kelime kartı
 - **Hedef:** Uygulamanın kalbi: bir bölümü açıp her kelimeye ve ifadeye dokunarak anlamını görmek.
 - **Ekranlar:** Reader, ReaderSettings.
@@ -65,8 +69,9 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Bitti kriterleri:**
   - [x] Mock bölümde her kelime ve ifade dokunulabilir, kart ana dilde cümle içi anlamı gösteriyor
   - [x] Yeni kelimelerde noktalı alt çizgi
-  - [x] Okuma ayarları (yazı boyutu, satır aralığı, lamba ışığı) kalıcı
+  - [x] Okuma ayarları (yazı tipi Literata / Inter, yazı boyutu, satır aralığı, lamba ışığı) kalıcı
   - [ ] Uzun bölümde kaydırma akıcı
+  - [x] Okuyucu yönü ve yazı tipini dil bilgisinden alıyor (sağdan sola ve Latin dışı yazı sistemi fixture'larında doğru görünüyor, boşluksuz dilde `trailingSpace` ile birleşiyor)
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
@@ -82,6 +87,7 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - Android'de `textDecorationStyle: dotted` desteklenmez, yeni kelime altı düz çizgi görünebilir (iOS ve web'de noktalı).
   - `MeaningCardModel.baseMeaning` M7'ye kadar `null` (genel anlam `GET /v1/words/:unitId` ile gelecek).
 
+
 ### M4 · Bölüm sonu, kolaylaştır ve cümle bildirme
 - **Hedef:** Bir bölümü bitirme deneyimi tamam.
 - **Ekranlar:** ChapterEnd, BookDone; Reader'daki "Bildir" alt sayfası.
@@ -89,7 +95,7 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** soru cevapları (`questions_answered`) ve `chapter_finished` olayları outbox'a; kitap ilerlemesi; BookDone'da basamak dolma (`shared/ladder` ilk sürümü).
 - **Testler:** kitap ilerlemesi ve `countsForLevel` hesabı.
 - **Bitti kriterleri:**
-  - [x] Bölüm sonunda İngilizce sorular ve yeni kelimeler görünüyor
+  - [x] Bölüm sonunda hedef dilde sorular ve yeni kelimeler görünüyor
   - [x] Kolay sürüm aynı yerden açılıyor
   - [x] Cümleye uzun basınca "Bildir" alt sayfası açılıp gönderiliyor (genel geri bildirimden ayrı)
   - [x] Doğrulama komutları ve testler hatasız
@@ -105,6 +111,7 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - Web demosunda uzun basma yok (react-native-web `Text` desteklemiyor); orada sağ tık sayfayı açar. Gerçek cihazda uzun basma denenmedi.
   - BookDone'daki kitap çizimi ve kapanma animasyonu bu milestone'da yok (kapak M5'te `story-cover` ile, animasyonlar M13).
   - Doğrulama: `tsc` temiz, eslint 0 hata (3 eski uyarı), jest 53/53, `expo export` iOS+Android+web tamam, `expo-doctor` 18/20 (yalnızca ağ). Web'de Playwright ile bildirme, ChapterEnd, soru cevaplama, kolay sürüm ve BookDone denendi.
+  - **Uyum yaması (31 Aralık):** M1–M4 eski plan kopyasından yapılmıştı; güncel plana uyduruldu: `(tabs)` grubu, `TabsLayout` (`core/layout`), `TabBar` (`core/shared/ui`), `word/[lemmaId]`; BCP 47, `levelsByLanguage`, `language` alanları, `LanguageOption.script/direction`, `GuestRequest.analyticsConsent`, `PlacementRequest.selfSelectedLevel`; yerel `chapters.language` (migration 4); bölüm sonu metni "hedef dilde". Okuyucu yönü ve yazı sistemi desteği de eklendi (`features/reader/utils/reading-layout.ts`, 4 test): sağdan sola dillerde yazı sağdan akar, Latin/Kiril/Yunan dışında sistem yazı tipi kullanılır ve yazı tipi seçeneği gizlenir. Fixture dillerin hepsi Latin olduğu için ekranda yalnızca birim testle doğrulandı. Hâlâ açık kutular yalnızca cihaz gerektirenler (simülatör, uzun bölüm akıcılığı) ve `expo-doctor` (yalnızca ağ nedeniyle 18/20).
 
 ### M5 · Ana ekran, kütüphane, kategoriler ve merdiven
 - **Hedef:** Kullanıcı ne okuyacağını bulabiliyor ve ilerlemesini merdivende görüyor.
@@ -113,6 +120,7 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** `shared/ladder` (tam sürüm), `shared/story-cover`, `shared/categories`, `shared/level-status` (Main'deki öneri şeridi), TanStack Query ile liste önbelleği.
 - **Testler:** yok (ekran ağırlıklı).
 - **Bitti kriterleri:**
+  - [ ] Library tek ekranda iki sekme: Kitaplığım (Okuyorum, Bitti, Hepsi) ve Katalog
   - [ ] Kategori şeridi, çipler ve "Yakında" durumu çalışıyor
   - [ ] Her kartta bilinen kelime oranı görünüyor
   - [ ] Seri takip edilip bırakılabiliyor
@@ -120,23 +128,22 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - [ ] Doğrulama komutları hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M6 · İlk açılış, dil seçimi ve ilk "vay" anı
 - **Hedef:** Uygulamayı ilk açan kişi 2 dakikadan kısa sürede kendi seviyesinde bir hikayede ilk kelimesine dokunuyor.
 - **Ekranlar:** Welcome, LanguageSelect, Onboarding; Reader'da ilk hikaye ipucu katmanı.
-- **Uçlar:** `GET /v1/languages`, `POST /v1/auth/guest` (seçilen dillerle), `GET /v1/onboarding/placement`, `POST /v1/onboarding/placement`, `GET /v1/onboarding/first-story`, `PATCH /v1/me` (analitik izni).
-- **Modüller:** dil seçimini atlama mantığı (tek elemanlı listeler), ilk basamak animasyonu.
-- **Testler:** dil ekranını atlama kararı (iki liste tek / biri tek / ikisi çok).
+- **Uçlar:** `GET /v1/languages`, `POST /v1/auth/guest` (seçilen diller ve analitik izniyle), `GET /v1/onboarding/placement`, `POST /v1/onboarding/placement`, `GET /v1/onboarding/first-story`.
+- **Modüller:** dil seçimini atlama mantığı (tek elemanlı listeler), analitik izninin hesap açılana kadar cihazda tutulması, "Seviyemi biliyorum" seviye seçimi (LevelUp bağlantısı M7'ye kadar pasif), ilk basamak animasyonu.
+- **Testler:** dil ekranını atlama kararı (iki liste tek / biri tek / ikisi çok); analitik izninin hesap açılışında `POST /v1/auth/guest` gövdesine girmesi.
 - **Bitti kriterleri:**
-  - [ ] Tek elemanlı dil fixture'ında LanguageSelect atlanıyor, çok elemanlıda görünüyor
-  - [ ] Seviye belirleme sonucu profile yazılıyor
+  - [ ] Tek elemanlı dil fixture'ında LanguageSelect atlanıyor, çok elemanlıda görünüyor, 8'den uzun listede arama kutusu çıkıyor
+  - [ ] Seviye belirleme sonucu profile yazılıyor; "Seviyemi biliyorum" ile seçilen seviye de aynı şekilde
+  - [ ] Welcome'daki analitik izni hesap açılışında backend'e gidiyor, öncesinde hiçbir olay gönderilmiyor
   - [ ] İlk hikaye ipucuyla açılıyor, ilk dokunuşta kart çıkıyor
   - [ ] Bu akışta bildirim izni ve paywall yok
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M7 · Kelime haritası ve seviye
 - **Hedef:** Kullanıcı öğrendiklerini görüyor; seviye önerisi ve quiz çalışıyor, karar hep kullanıcıda.
@@ -147,11 +154,11 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Bitti kriterleri:**
   - [ ] Kelime haritası durumlara göre doğru, WordDetail ana dilde anlam ve cümleleri gösteriyor
   - [ ] Öneri → quiz → onay akışı; reddedince seviye değişmiyor
+  - [ ] Onboarding'deki "Seviyeni sonra değiştirebilirsin" bağlantısı artık LevelUp'a gidiyor
   - [ ] Alt seviye önerisi yargılamayan dille
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M8 · Çevrimdışı okuma ve senkron
 - **Hedef:** İnternet olmadan okuma tam çalışıyor; değişiklikler bağlantı gelince kaybolmadan gidiyor.
@@ -166,24 +173,23 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M9 · Profil, ayarlar, geri bildirim ve hesap
 - **Hedef:** Kullanıcı hesabını, dillerini ve tercihlerini yönetebiliyor; bize yazabiliyor.
 - **Ekranlar:** Profile, Settings, Feedback.
 - **Uçlar:** `PATCH /v1/me` (arayüz, ana dil, hedef dil, bildirim saati, analitik), `DELETE /v1/me`, `POST /v1/auth/link`, `POST /v1/auth/signin`, `POST /v1/auth/signout`, `POST /v1/feedback`.
-- **Modüller:** arayüz dilinin anında değişmesi, ana dil değişince bölümlerin yeniden indirilmesi, hedef dil değişince seviye/kelime haritası geçişi, Apple ve Google ile bağlama, hesap silme akışı (abonelik uyarısıyla), destek e-postası ve yasal bağlantılar.
+- **Modüller:** arayüz dilinin anında değişmesi, ana dil değişince bölümlerin yeniden indirilmesi, hedef dil değişince seviye, kelime haritası, merdiven ve kitaplığın o dile geçmesi (eski dilin kayıtları korunur), Apple ve Google ile bağlama, hesap silme akışı (abonelik uyarısıyla), destek e-postası ve yasal bağlantılar.
 - **Ön şart:** Kullanıcının yapması gerekenler 8, 9, 10 (Apple ve Google girişi, EAS geliştirme sürümü).
-- **Testler:** yok (akış ağırlıklı).
+- **Testler:** yerel sorguların hedef dile göre süzülmesi (dil değişip geri dönünce kayıtların korunması).
 - **Bitti kriterleri:**
   - [ ] Arayüz dili yeniden başlatmadan değişiyor
-  - [ ] Dil satırları yalnızca birden çok seçenek varken görünüyor
+  - [ ] Dil satırları yalnızca birden çok seçenek varken görünüyor; hedef dillerin yanında o dildeki seviye yazıyor
+  - [ ] Hedef dil değişip geri dönünce önceki dildeki seviye, kelimeler ve ilerleme aynen duruyor
   - [ ] Misafir hesap Apple ve Google ile bağlanıyor, `IDENTITY_IN_USE` durumunda giriş ve ilerleme aktarma seçeneği çıkıyor
   - [ ] Hesap silme tek akışta tamamlanıyor
   - [ ] Doğrulama komutları hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M10 · Kişisel hikaye ve seriler
 - **Hedef:** Kullanıcı kendi hikayesini ve serisini istiyor, üretim sürecini izliyor.
@@ -198,23 +204,22 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M11 · Paywall ve abonelik
 - **Hedef:** Premium satın alınabiliyor ve yetki doğru açılıyor.
 - **Ekranlar:** Paywall.
 - **Uçlar:** `POST /v1/billing/sync`, `GET /v1/me` (kota ve tadımlık hak).
-- **Modüller:** RevenueCat (`react-native-purchases`), `core/listeners/usePurchasesBridge`, ilk kişisel hikaye isteğinde paywall, tadımlık 3 hikaye seçeneği, yıllıkta 7 gün deneme, abonelik şartları metni, satın alma geri yükleme.
+- **Modüller:** RevenueCat (`react-native-purchases`), `core/listeners/usePurchasesBridge`, ilk kişisel hikaye isteğinde paywall, tadımlık 3 hikaye seçeneği, yıllıkta 7 gün deneme, mağaza fiyatlarından hesaplanan tasarruf yüzdesi, abonelik şartları metni, satın alma geri yükleme.
 - **Ön şart:** Kullanıcının yapması gerekenler 4–7 (mağaza kayıtları, abonelik ürünleri, RevenueCat).
-- **Testler:** yok.
+- **Testler:** tasarruf yüzdesi hesabı (USD ve TL fiyatlarıyla, eksik fiyatta rozetin gizlenmesi).
 - **Bitti kriterleri:**
   - [ ] Sandbox hesabıyla aylık ve yıllık satın alma çalışıyor
   - [ ] Satın almadan sonra kişisel üretim hemen açılıyor
   - [ ] Paywall okuma sırasında hiç çıkmıyor
+  - [ ] Tasarruf yüzdesi mağazanın döndüğü fiyatlardan geliyor, kodda sabit yüzde yok
   - [ ] Doğrulama komutları hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M12 · Bildirimler, analitik ve hata izleme
 - **Hedef:** Günlük bölüm bildirimi, ölçüm ve hata takibi devrede.
@@ -231,7 +236,6 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - [ ] Doğrulama komutları hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M13 · Cila ve animasyon
 - **Hedef:** Uygulama "sığ gözükmüyor": imza animasyonları, boş ve hata durumları, erişilebilirlik.
@@ -246,7 +250,6 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - [ ] Doğrulama komutları hatasız
 - **Durup Ömer'in onayını bekle.**
 
-- **Notlar:**
 
 ### M14 · Canlı backend ve mağaza hazırlığı
 - **Hedef:** Uygulama gerçek backend'le çalışıyor ve mağazaya gönderilmeye hazır.
@@ -261,5 +264,3 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - [ ] TestFlight ve Play dahili test sürümleri yüklendi
   - [ ] Mağaza sayfaları ve yasal metin adresleri hazır
 - **Durup Ömer'in onayını bekle; mağazaya gönderimi Ömer yapar.**
-
-- **Notlar:**

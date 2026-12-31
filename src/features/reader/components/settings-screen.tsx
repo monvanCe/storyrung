@@ -1,7 +1,14 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "@/core/localization";
-import { colors, fonts, lampGradients, radii, spacing, type LampLevel } from "@/core/shared/theme";
+import {
+  colors,
+  fonts,
+  lampGradients,
+  radii,
+  spacing,
+  type LampLevel,
+} from "@/core/shared/theme";
 import { DynamicSvg, IconButton, Screen, Text } from "@/core/shared/ui";
 import {
   BASE_FONT_SIZE,
@@ -12,6 +19,7 @@ import {
   PREVIEW_TEXT,
   READING_FONTS,
 } from "../consts/reader-defaults";
+import { useReadingLayout } from "../hooks/use-reading-layout";
 import { useReaderSettings } from "../hooks/use-reader-settings";
 import { ChoiceRow } from "./choice-row";
 
@@ -24,14 +32,19 @@ function roundScale(value: number): number {
 export function ReaderSettingsScreen() {
   const { t } = useTranslation();
   const { settings, update } = useReaderSettings();
+  const layout = useReadingLayout();
   const fontSize = BASE_FONT_SIZE * settings.fontScale;
-  const progress = (settings.fontScale - FONT_SCALE_MIN) / (FONT_SCALE_MAX - FONT_SCALE_MIN);
+  const progress =
+    (settings.fontScale - FONT_SCALE_MIN) / (FONT_SCALE_MAX - FONT_SCALE_MIN);
   const lamp = settings.lampWarmth as LampLevel;
 
   return (
     <Screen gradient={lampGradients[lamp]}>
       <View style={styles.header}>
-        <IconButton accessibilityLabel={t("reader.back")} onPress={() => router.back()}>
+        <IconButton
+          accessibilityLabel={t("reader.back")}
+          onPress={() => router.back()}
+        >
           <DynamicSvg paths={BACK_ICON} />
         </IconButton>
       </View>
@@ -39,7 +52,10 @@ export function ReaderSettingsScreen() {
         style={{
           paddingHorizontal: spacing.xl,
           paddingTop: spacing.xl,
-          fontFamily: fonts[READING_FONTS[settings.readingFont]],
+          fontFamily: layout.useSystemFont
+            ? undefined
+            : fonts[READING_FONTS[settings.readingFont]],
+          writingDirection: layout.direction,
           fontSize,
           lineHeight: fontSize * LINE_HEIGHTS[settings.lineHeight],
         }}
@@ -56,31 +72,52 @@ export function ReaderSettingsScreen() {
           <View style={styles.sizeRow}>
             <IconButton
               accessibilityLabel={t("readerSettings.smaller")}
-              onPress={() => update({ fontScale: Math.max(FONT_SCALE_MIN, roundScale(settings.fontScale - FONT_SCALE_STEP)) })}
+              onPress={() =>
+                update({
+                  fontScale: Math.max(
+                    FONT_SCALE_MIN,
+                    roundScale(settings.fontScale - FONT_SCALE_STEP),
+                  ),
+                })
+              }
             >
               <Text variant="body">A</Text>
             </IconButton>
             <View style={styles.track}>
-              <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
+              <View
+                style={[
+                  styles.fill,
+                  { width: `${Math.round(progress * 100)}%` },
+                ]}
+              />
             </View>
             <IconButton
               accessibilityLabel={t("readerSettings.bigger")}
-              onPress={() => update({ fontScale: Math.min(FONT_SCALE_MAX, roundScale(settings.fontScale + FONT_SCALE_STEP)) })}
+              onPress={() =>
+                update({
+                  fontScale: Math.min(
+                    FONT_SCALE_MAX,
+                    roundScale(settings.fontScale + FONT_SCALE_STEP),
+                  ),
+                })
+              }
             >
               <Text variant="title">A</Text>
             </IconButton>
           </View>
         </View>
 
-        <ChoiceRow
-          label={t("readerSettings.font")}
-          selected={settings.readingFont}
-          onSelect={(readingFont) => update({ readingFont })}
-          options={[
-            { value: "literata", label: t("readerSettings.fontLiterata") },
-            { value: "inter", label: t("readerSettings.fontInter") },
-          ]}
-        />
+        {!layout.useSystemFont && (
+          <ChoiceRow
+            label={t("readerSettings.font")}
+            selected={settings.readingFont}
+            onSelect={(readingFont) => update({ readingFont })}
+            options={[
+              { value: "literata", label: t("readerSettings.fontLiterata") },
+              { value: "inter", label: t("readerSettings.fontInter") },
+            ]}
+          />
+        )}
         <ChoiceRow
           label={t("readerSettings.lineHeight")}
           selected={settings.lineHeight}
@@ -129,6 +166,12 @@ const styles = StyleSheet.create({
   },
   sizeGroup: { gap: spacing.sm },
   sizeRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.segment, overflow: "hidden" },
+  track: {
+    flex: 1,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.segment,
+    overflow: "hidden",
+  },
   fill: { height: "100%", backgroundColor: colors.accent },
 });

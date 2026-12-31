@@ -16,7 +16,10 @@ function load(): ReaderSettings {
     return {
       ...DEFAULT_READER_SETTINGS,
       ...saved,
-      fontScale: Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, saved.fontScale ?? 1)),
+      fontScale: Math.min(
+        FONT_SCALE_MAX,
+        Math.max(FONT_SCALE_MIN, saved.fontScale ?? 1),
+      ),
     };
   } catch {
     return DEFAULT_READER_SETTINGS;

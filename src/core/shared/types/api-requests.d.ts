@@ -25,9 +25,15 @@ interface LanguageSelection {
   targetLanguage: LanguageCode;
 }
 
+interface GuestRequest extends LanguageSelection {
+  uiLanguage: LanguageCode;
+  analyticsConsent: boolean;             // Welcome'daki seçim; hesap açılana kadar cihazda tutulur
+}
+
 interface PlacementRequest {
   shownLemmaIds: string[];
   tappedLemmaIds: string[];              // bilinmeyen diye dokunulanlar
+  selfSelectedLevel: CefrLevel | null;   // "Seviyemi biliyorum" ile seçilen seviye; doluysa iki liste boş gönderilir ve seviye bu olur
 }
 
 interface CreateStoryRequest {

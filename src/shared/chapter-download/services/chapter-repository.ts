@@ -16,6 +16,7 @@ async function download(chapterId: string, etag?: string): Promise<Chapter | nul
     sizeBytes: json.length,
     pinned: false,
     glossLanguage: chapter.glossLanguage,
+    language: chapter.language,
     etag: response.etag,
   });
   return chapter;

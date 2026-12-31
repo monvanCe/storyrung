@@ -16,7 +16,9 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
     const glosses = new Map(chapter?.glosses.map((gloss) => [gloss.id, gloss]));
     const sentences = new Map<string, Sentence>();
     chapter?.paragraphs.forEach((paragraph) =>
-      paragraph.sentences.forEach((sentence) => sentences.set(sentence.id, sentence)),
+      paragraph.sentences.forEach((sentence) =>
+        sentences.set(sentence.id, sentence),
+      ),
     );
     return { glosses, sentences };
   }, [chapter]);
@@ -28,7 +30,13 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
         setSelection(null);
         return;
       }
-      const updated = await recordTap(language, segment.unit, chapter.id, segment.sentenceId, segment.isNewInChapter);
+      const updated = await recordTap(
+        language,
+        segment.unit,
+        chapter.id,
+        segment.sentenceId,
+        segment.isNewInChapter,
+      );
       put(updated);
       setSelection({ segment, word: updated });
     },

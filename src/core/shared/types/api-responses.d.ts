@@ -28,6 +28,8 @@ interface LanguageOption {
   code: LanguageCode;                    // "tr"
   name: string;                          // kendi dilinde adı: "Türkçe", "English"
   flagEmoji: string | null;
+  script: string;                        // ISO 15924 yazı sistemi: "Latn", "Cyrl", "Arab", "Hans", "Jpan"
+  direction: "ltr" | "rtl";              // okuma yönü; Arapça ve İbranice "rtl"
 }
 
 interface LanguagesResponse {
@@ -188,6 +190,7 @@ interface UserWordListItem {
 
 interface LevelStatus {
   level: CefrLevel;
+  language: LanguageCode;                // seviyenin ait olduğu hedef dil
   booksEquivalent: number;               // kısa kitap = 1, uzun kitabın yarısı = 1
   newWordTapRate: number;                // son okumalarda yeni kelime dokunma oranı
   suggestion: "up" | "down" | "none";

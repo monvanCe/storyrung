@@ -1,5 +1,5 @@
 type CefrLevel = "A1" | "A2" | "B1" | "B2";
-type LanguageCode = string;               // ISO 639-1: "tr", "en"; liste backend'den gelir (GET /v1/languages)
+type LanguageCode = string;               // BCP 47 dil etiketi: "tr", "en", "pt-BR", "zh-Hans"; liste backend\'den gelir (GET /v1/languages)
 type LocalizedText = Record<LanguageCode, string>;   // arayüz diline göre metin: { tr: "...", en: "..." }
 type Plan = "free" | "premium";
 type WordStatus = "new" | "learning" | "known";

@@ -53,7 +53,7 @@
   "chapterEnd.words": "Bu bölümün kelimeleri",
   "chapterEnd.wordsNote": "Bunlar sonraki bölümlerde tekrar karşına çıkacak.",
   "chapterEnd.questions": "Ne oldu, hatırlıyor musun?",
-  "chapterEnd.questionCount": "Soru {index} / {total} · cevaplar İngilizce, seviyene göre",
+  "chapterEnd.questionCount": "Soru {index} / {total} · cevaplar hedef dilde, seviyene göre",
   "chapterEnd.nextQuestion": "Sonraki soru",
   "chapterEnd.score": "{correct} / {total} doğru",
   "chapterEnd.library": "Kütüphane",
@@ -78,5 +78,9 @@
   "report.send": "Bildir",
   "report.thanks": "Teşekkürler, bu cümleye bakacağız.",
   "report.thanksBody": "Okumaya kaldığın yerden devam edebilirsin.",
-  "report.back": "Okumaya dön"
+  "report.back": "Okumaya dön",
+  "tabs.home": "Ana sayfa",
+  "tabs.library": "Kütüphane",
+  "tabs.words": "Kelimeler",
+  "tabs.profile": "Profil"
 }

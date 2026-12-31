@@ -2,10 +2,10 @@ import { existsSync } from "fs";
 import { join } from "path";
 
 const routes = [
-  "index", "welcome", "language", "onboarding", "profile", "settings", "feedback", "paywall",
-  "library", "category/[id]", "new-story", "writing/[jobId]", "series/[id]", "read/[chapterId]",
-  "read/[chapterId]/settings", "chapter-end/[chapterId]", "book-done/[storyId]", "words/index",
-  "words/[lemmaId]", "level/up", "level/down",
+  "(tabs)/index", "welcome", "language", "onboarding", "(tabs)/profile", "settings", "feedback", "paywall",
+  "(tabs)/library", "category/[id]", "new-story", "writing/[jobId]", "series/[id]", "read/[chapterId]",
+  "read/[chapterId]/settings", "chapter-end/[chapterId]", "book-done/[storyId]", "(tabs)/words",
+  "word/[lemmaId]", "level/up", "level/down",
 ];
 
 describe("routes", () => {

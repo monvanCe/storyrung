@@ -75,4 +75,7 @@ export const migrations: string[] = [
   `
   ALTER TABLE chapter_progress ADD COLUMN tapped_unit_ids TEXT NOT NULL DEFAULT '[]';
   `,
+  `
+  ALTER TABLE chapters ADD COLUMN language TEXT NOT NULL DEFAULT '';
+  `,
 ];

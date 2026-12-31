@@ -53,7 +53,7 @@
   "chapterEnd.words": "This chapter's words",
   "chapterEnd.wordsNote": "You will meet these again in later chapters.",
   "chapterEnd.questions": "What happened, do you remember?",
-  "chapterEnd.questionCount": "Question {index} / {total} · answers are in English, at your level",
+  "chapterEnd.questionCount": "Question {index} / {total} · answers are in the target language, at your level",
   "chapterEnd.nextQuestion": "Next question",
   "chapterEnd.score": "{correct} / {total} correct",
   "chapterEnd.library": "Library",
@@ -78,5 +78,9 @@
   "report.send": "Report",
   "report.thanks": "Thanks, we will look at this sentence.",
   "report.thanksBody": "You can continue reading where you left off.",
-  "report.back": "Back to reading"
+  "report.back": "Back to reading",
+  "tabs.home": "Home",
+  "tabs.library": "Library",
+  "tabs.words": "Words",
+  "tabs.profile": "Profile"
 }

@@ -13,6 +13,7 @@ interface Props {
   newUnitIds: Set<string>;
   words: Map<string, UserWord>;
   settings: ReaderSettings;
+  layout: ReadingLayout;
   selectedKey: string | null;
   reportingSentenceId: string | null;
   onTap: (segment: TextSegment) => void;
@@ -24,6 +25,7 @@ function ParagraphTextBase({
   newUnitIds,
   words,
   settings,
+  layout,
   selectedKey,
   reportingSentenceId,
   onTap,
@@ -41,7 +43,11 @@ function ParagraphTextBase({
   return (
     <NativeText
       style={{
-        fontFamily: fonts[READING_FONTS[settings.readingFont]],
+        fontFamily: layout.useSystemFont
+          ? undefined
+          : fonts[READING_FONTS[settings.readingFont]],
+        writingDirection: layout.direction,
+        textAlign: layout.direction === "rtl" ? "right" : "left",
         fontSize,
         lineHeight: fontSize * LINE_HEIGHTS[settings.lineHeight],
         color: colors.text,

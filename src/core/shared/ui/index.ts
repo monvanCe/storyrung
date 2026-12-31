@@ -8,3 +8,4 @@ export { Glow } from "./glow";
 export { Modal } from "./modal";
 export { Sheet } from "./sheet";
 export { ToastProvider, useToast } from "./toast";
+export { TabBar } from "./tab-bar";
