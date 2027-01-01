@@ -6,6 +6,8 @@ export interface SessionValue {
   quota: QuotaStatus | null;
   appConfig: AppConfig | null;
   languages: LanguagesResponse | null;
+  onboardingDone: boolean;
+  setOnboardingDone: (done: boolean) => void;
   setMe: (me: MeResponse, isOnline?: boolean) => void;
   setAppData: (appConfig: AppConfig, languages: LanguagesResponse) => void;
   setOnline: (isOnline: boolean) => void;
@@ -32,6 +34,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [quota, setQuota] = useState<QuotaStatus | null>(null);
   const [appConfig, setAppConfig] = useState<AppConfig | null>(null);
   const [languages, setLanguages] = useState<LanguagesResponse | null>(null);
+  const [onboardingDone, setOnboardingDone] = useState(false);
 
   const setMe = useCallback((me: MeResponse, isOnline = true) => {
     setState({
@@ -65,8 +68,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SessionValue>(
-    () => ({ state, entitlement, quota, appConfig, languages, setMe, setAppData, setOnline, clearSession }),
-    [state, entitlement, quota, appConfig, languages, setMe, setAppData, setOnline, clearSession],
+    () => ({ state, entitlement, quota, appConfig, languages, onboardingDone, setOnboardingDone, setMe, setAppData, setOnline, clearSession }),
+    [state, entitlement, quota, appConfig, languages, onboardingDone, setMe, setAppData, setOnline, clearSession],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

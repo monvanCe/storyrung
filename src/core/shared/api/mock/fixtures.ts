@@ -59,7 +59,7 @@ export const languagesMultiFixture: LanguagesResponse = {
 };
 
 export function buildProfile(
-  selection: LanguageSelection & { uiLanguage: LanguageCode },
+  selection: LanguageSelection & { uiLanguage: LanguageCode; analyticsConsent?: boolean },
 ): UserProfile {
   const now = new Date().toISOString();
   return {
@@ -73,7 +73,7 @@ export function buildProfile(
     uiLanguage: selection.uiLanguage,
     timezone: "Europe/Istanbul",
     dailyChapterTime: null,
-    analyticsConsent: false,
+    analyticsConsent: selection.analyticsConsent ?? false,
     placementDone: false,
     createdAt: now,
     updatedAt: now,

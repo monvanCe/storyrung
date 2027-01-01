@@ -1,5 +1,3 @@
-import { Placeholder } from "@/core/shared/ui";
-
-export const Welcome = () => <Placeholder name="Welcome" />;
-export const LanguageSelect = () => <Placeholder name="LanguageSelect" />;
-export const LevelPlacement = () => <Placeholder name="LevelPlacement" />;
+export { WelcomeScreen as Welcome } from "./components/welcome-screen";
+export { LanguageSelectScreen as LanguageSelect } from "./components/language-select-screen";
+export { PlacementScreen as LevelPlacement } from "./components/placement-screen";

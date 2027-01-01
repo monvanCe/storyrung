@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M5**
+**Şu anki milestone: M6**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -143,13 +143,19 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** dil seçimini atlama mantığı (tek elemanlı listeler), analitik izninin hesap açılana kadar cihazda tutulması, "Seviyemi biliyorum" seviye seçimi (LevelUp bağlantısı M7'ye kadar pasif), ilk basamak animasyonu.
 - **Testler:** dil ekranını atlama kararı (iki liste tek / biri tek / ikisi çok); analitik izninin hesap açılışında `POST /v1/auth/guest` gövdesine girmesi.
 - **Bitti kriterleri:**
-  - [ ] Tek elemanlı dil fixture'ında LanguageSelect atlanıyor, çok elemanlıda görünüyor, 8'den uzun listede arama kutusu çıkıyor
-  - [ ] Seviye belirleme sonucu profile yazılıyor; "Seviyemi biliyorum" ile seçilen seviye de aynı şekilde
-  - [ ] Welcome'daki analitik izni hesap açılışında backend'e gidiyor, öncesinde hiçbir olay gönderilmiyor
-  - [ ] İlk hikaye ipucuyla açılıyor, ilk dokunuşta kart çıkıyor
-  - [ ] Bu akışta bildirim izni ve paywall yok
+  - [x] Tek elemanlı dil fixture'ında LanguageSelect atlanıyor, çok elemanlıda görünüyor, 8'den uzun listede arama kutusu çıkıyor
+  - [x] Seviye belirleme sonucu profile yazılıyor; "Seviyemi biliyorum" ile seçilen seviye de aynı şekilde
+  - [x] Welcome'daki analitik izni hesap açılışında backend'e gidiyor, öncesinde hiçbir olay gönderilmiyor
+  - [x] İlk hikaye ipucuyla açılıyor, ilk dokunuşta kart çıkıyor
+  - [x] Bu akışta bildirim izni ve paywall yok
   - [ ] Doğrulama komutları ve testler hatasız
 - **Durup Ömer'in onayını bekle.**
+  - Akış: açılışta hesap yoksa `EntryRedirect` (core/layout) Welcome'a, hesap var ama seviye belirleme bitmediyse onboarding'e yönlendirir. Mock modundaki otomatik misafir hesabı kaldırıldı; hesap artık Welcome (atlanabiliyorsa) ya da LanguageSelect'ten sonra, Welcome'daki analitik izniyle açılır. Analitik izni `meta.analyticsConsent` anahtarında tutulur ve `POST /auth/guest` gövdesine girer; bu akışta hiçbir olay gönderilmez (olay altyapısı M8).
+  - Seviye belirleme satır satır (3 satır) ilerler; "Seviyemi biliyorum" sheet'i A1–B2 seçtirir ve listeleri boş gönderir. Sonuç sunucuda profile yazılır, ardından `getMe` ile oturuma alınır, `meta.onboardingDone` yazılır ve ilk hikaye `?first=1` ile açılır. Reader'daki ipucu ilk dokunuşta kaybolur.
+  - Tasarımdan sapmalar: "Şimdilik tahminimiz" kartı yok (seviyeyi sunucu hesaplar, istemcide ikinci bir tahmin üretmek sözleşmeyle çelişirdi); LanguageSelect'te "ilerlemen kayıtlı" rozeti yok (hesap açılmadan ilerleme bilinmez); Welcome'daki çizim yerine merdiven simgesi. Onboarding satırları cümle değil, sunucunun verdiği kelime listesidir.
+  - Mock: `GET/POST /onboarding/placement` (4 seviye x 9 kelime; bir seviyede dokunma oranı yarıyı aşarsa o seviye), `GET /onboarding/first-story` ("The Key on the Beach", kataloğa da girdi). `EXPO_PUBLIC_MOCK_LANGUAGES=multi` ile dil seçimi ekranı görülür.
+  - `core` altına dokunulanlar: `core/layout` (EntryRedirect), `core/bootstrap`, `core/shared/session` (`onboardingDone`), mock, çeviri anahtarları.
+  - Doğrulama: tsc temiz, eslint 0 hata, jest 66/66, `expo export` iOS+Android+web tamam; web'de Welcome → Seviye belirleme → ilk hikaye (ipucu, ilk dokunuşta kart) ve çok dilli modda LanguageSelect + "Seviyemi biliyorum" denendi. `expo-doctor` 18/20 (ağ).
 
 
 ### M7 · Kelime haritası ve seviye

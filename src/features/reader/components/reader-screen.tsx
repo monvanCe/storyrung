@@ -14,6 +14,7 @@ import {
   fonts,
   fontSizes,
   lampGradients,
+  radii,
   spacing,
   type LampLevel,
 } from "@/core/shared/theme";
@@ -35,7 +36,10 @@ const BACK_ICON = ["M15 5l-7 7 7 7"];
 const CARD_SPACE = 380;
 
 export function ReaderScreen() {
-  const { chapterId } = useLocalSearchParams<{ chapterId: string }>();
+  const { chapterId, first } = useLocalSearchParams<{
+    chapterId: string;
+    first?: string;
+  }>();
   const { t, language: uiLanguage } = useTranslation();
   const { state: session } = useSession();
   const { settings } = useReaderSettings();
@@ -49,6 +53,7 @@ export function ReaderScreen() {
   const report = useReport(chapter?.id);
   const [progress, setProgress] = useState(0);
   const started = useRef(false);
+  const [hasTapped, setHasTapped] = useState(false);
 
   useEffect(() => {
     if (chapter && !started.current) {
@@ -56,6 +61,14 @@ export function ReaderScreen() {
       recordChapterStarted(chapter.id);
     }
   }, [chapter]);
+
+  const onTap = useCallback(
+    (segment: TextSegment) => {
+      setHasTapped(true);
+      tap(segment);
+    },
+    [tap],
+  );
 
   const reportedSentence = useMemo(
     () =>
@@ -122,6 +135,12 @@ export function ReaderScreen() {
         />
       </View>
 
+      {first === "1" && chapter && !hasTapped && (
+        <View style={styles.firstHint}>
+          <Text color="accentHigh">{t("reader.firstHint")}</Text>
+        </View>
+      )}
+
       {state.status === "loading" && (
         <Text style={styles.centered}>{t("common.loading")}</Text>
       )}
@@ -150,7 +169,7 @@ export function ReaderScreen() {
                 layout={layout}
                 selectedKey={selectedKey}
                 reportingSentenceId={report.sentenceId}
-                onTap={tap}
+                onTap={onTap}
                 onReport={report.open}
               />
             </View>
@@ -184,6 +203,17 @@ export function ReaderScreen() {
 }
 
 const styles = StyleSheet.create({
+  firstHint: {
+    alignSelf: "flex-start",
+    marginHorizontal: spacing.xl,
+    marginTop: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.lg - 2,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.accentDim,
+    backgroundColor: colors.surfaceMuted,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",

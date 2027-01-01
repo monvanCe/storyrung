@@ -20,7 +20,6 @@ import {
   API_MODE,
   ApiException,
   clearTokens,
-  createGuest,
   getConfig,
   getLanguages,
   getMe,
@@ -48,7 +47,8 @@ export function useBootstrap(): {
   retry: () => void;
 } {
   const { language } = useTranslation();
-  const { setMe, setAppData, setOnline, clearSession } = useSession();
+  const { setMe, setAppData, setOnline, setOnboardingDone, clearSession } =
+    useSession();
   const [fontsLoaded] = useFonts({
     Fraunces_500Medium,
     Fraunces_600SemiBold,
@@ -88,20 +88,9 @@ export function useBootstrap(): {
         if (cancelled) return;
         setAppData(config, languages);
 
-        const guest = () =>
-          createGuest({
-            nativeLanguage: config.defaultLanguages.native,
-            targetLanguage: config.defaultLanguages.target,
-            uiLanguage: getUiLanguage(),
-            analyticsConsent: false,
-          });
-        let hasSession = (await getTokens()) !== null;
-        if (!hasSession && API_MODE === "mock") {
-          await guest();
-          hasSession = true;
-        }
-        if (hasSession) {
-          let me: MeResponse;
+        // Hesap, Welcome ve dil seçiminden sonra açılır; kayıtlı belirteç yoksa karşılama akışı başlar.
+        if ((await getTokens()) !== null) {
+          let me: MeResponse | null = null;
           try {
             me = await getMe();
           } catch (error) {
@@ -113,12 +102,13 @@ export function useBootstrap(): {
             )
               throw error;
             await clearTokens();
-            await guest();
-            me = await getMe();
           }
           if (cancelled) return;
-          setUiLanguage(me.profile.uiLanguage);
-          setMe(me);
+          if (me) {
+            setUiLanguage(me.profile.uiLanguage);
+            setMe(me);
+            setOnboardingDone((await getMeta("onboardingDone")) === "1");
+          }
         }
       } catch (error) {
         if (error instanceof ApiException && error.code === "NETWORK")
@@ -132,7 +122,7 @@ export function useBootstrap(): {
     return () => {
       cancelled = true;
     };
-  }, [attempt, setAppData, setMe, setOnline]);
+  }, [attempt, setAppData, setMe, setOnline, setOnboardingDone]);
 
   const ready = fontsLoaded && initDone;
 

@@ -3,6 +3,7 @@ import {
   buildCatalogChapter,
   getCatalogStoryDetail,
   getCategoryDetail,
+  getFirstStory,
   getLevelStatus,
   getRecommendations,
   getSeriesDetail,
@@ -11,6 +12,7 @@ import {
   listMyLibrary,
   setFollowing,
 } from "./catalog";
+import { placementItems, submitPlacement } from "./onboarding";
 import {
   buildEasierChapter,
   buildLongChapter,
@@ -96,7 +98,10 @@ function route(
       );
     case "POST /auth/guest": {
       const request = body as Partial<
-        LanguageSelection & { uiLanguage: LanguageCode }
+        LanguageSelection & {
+          uiLanguage: LanguageCode;
+          analyticsConsent: boolean;
+        }
       > | null;
       if (
         !request?.nativeLanguage ||
@@ -109,6 +114,7 @@ function route(
         nativeLanguage: request.nativeLanguage,
         targetLanguage: request.targetLanguage,
         uiLanguage: request.uiLanguage,
+        analyticsConsent: request.analyticsConsent === true,
       });
       return json(201, issueSession(mockState.profile));
     }
@@ -155,6 +161,10 @@ function routeContent(
     }
     return json(201, { id: `mock-report-${Date.now()}` });
   }
+  if (method === "POST" && path === "/onboarding/placement") {
+    const result = submitPlacement(body as Partial<PlacementRequest> | null);
+    return result ? json(200, result) : error(400, "VALIDATION");
+  }
   const followId = path.match(/^\/series\/([^/]+)\/follow$/)?.[1];
   if (followId && (method === "POST" || method === "DELETE")) {
     const result = setFollowing(followId, method === "POST");
@@ -169,6 +179,9 @@ function routeContent(
   if (path === "/recommendations")
     return json(200, { items: getRecommendations() });
   if (path === "/level/status") return json(200, getLevelStatus());
+  if (path === "/onboarding/placement")
+    return json(200, { items: placementItems() });
+  if (path === "/onboarding/first-story") return json(200, getFirstStory());
   const categoryId = path.match(/^\/categories\/([^/]+)$/)?.[1];
   if (categoryId) {
     const detail = getCategoryDetail(categoryId);
