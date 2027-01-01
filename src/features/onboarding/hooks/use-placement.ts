@@ -7,7 +7,9 @@ import { setMeta } from "@/core/shared/db";
 import { useSession } from "@/core/shared/session";
 import { useToast } from "@/core/shared/ui";
 import { PLACEMENT_LINES } from "../consts/onboarding";
+import { saveKnownLevels } from "../services/known-levels";
 import { getFirstStory, getPlacement, submitPlacement } from "../services/placement-api";
+import { guessLevel } from "../utils/level-guess";
 import { splitLines } from "../utils/placement-lines";
 
 // Seviye belirleme: satır satır ilerler, dokunulan kelimeleri toplar, sonucu profile yazdırıp ilk hikayeyi açar.
@@ -40,6 +42,7 @@ export function usePlacement() {
         });
         const [me, first] = await Promise.all([getMe(), getFirstStory()]);
         await setMeta("onboardingDone", "1");
+        await saveKnownLevels(me.profile.levelsByLanguage);
         setMe(me);
         setOnboardingDone(true);
         router.replace({
@@ -54,6 +57,11 @@ export function usePlacement() {
     [query.data, tapped, setMe, setOnboardingDone, toast],
   );
 
+  const guess = useMemo(
+    () => guessLevel(lines.slice(0, lineIndex + 1).flat(), tapped),
+    [lines, lineIndex, tapped],
+  );
+
   const next = useCallback(() => {
     if (lineIndex < lines.length - 1) setLineIndex(lineIndex + 1);
     else finish(null);
@@ -66,6 +74,7 @@ export function usePlacement() {
     lines,
     lineIndex,
     tapped,
+    guess,
     toggle,
     next,
     finish,

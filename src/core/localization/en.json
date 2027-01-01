@@ -161,5 +161,8 @@
   "onboarding.level.B1.sub": "I can read longer texts, with some stumbling",
   "onboarding.level.B2": "Upper intermediate",
   "onboarding.level.B2.sub": "I read novels comfortably, looking up a few words",
-  "reader.firstHint": "Tap a word you don't know."
+  "reader.firstHint": "Tap a word you don't know.",
+  "onboarding.guessLabel": "Our guess for now",
+  "onboarding.guess": "Rung {level} · ~{words} words",
+  "language.progressSaved": "your progress is saved"
 }

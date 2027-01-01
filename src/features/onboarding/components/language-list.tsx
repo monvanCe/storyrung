@@ -10,10 +10,11 @@ interface Props {
   title: string;
   options: LanguageOption[];
   selected: LanguageCode;
+  levels: Partial<Record<LanguageCode, CefrLevel>>;
   onSelect: (code: LanguageCode) => void;
 }
 
-export function LanguageList({ title, options, selected, onSelect }: Props) {
+export function LanguageList({ title, options, selected, levels, onSelect }: Props) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const searchable = options.length > LANGUAGE_SEARCH_MIN;
@@ -48,7 +49,21 @@ export function LanguageList({ title, options, selected, onSelect }: Props) {
                   {option.code.toUpperCase()}
                 </Text>
               </View>
-              <Text style={styles.name}>{option.name}</Text>
+              <View style={styles.names}>
+                <Text style={styles.name}>{option.name}</Text>
+                {levels[option.code] && (
+                  <Text variant="caption" color="textMuted">
+                    {t("language.progressSaved")}
+                  </Text>
+                )}
+              </View>
+              {levels[option.code] && (
+                <View style={styles.level}>
+                  <Text variant="caption" color="accentHigh" style={styles.codeText}>
+                    {levels[option.code]}
+                  </Text>
+                </View>
+              )}
               {option.flagEmoji && <Text>{option.flagEmoji}</Text>}
             </Pressable>
           );
@@ -98,6 +113,13 @@ const styles = StyleSheet.create({
   },
   codeActive: { backgroundColor: colors.accent },
   codeText: { fontFamily: fonts.uiSemiBold },
-  name: { flex: 1, fontFamily: fonts.uiSemiBold, fontSize: fontSizes.bodyLarge },
+  names: { flex: 1, gap: 2 },
+  level: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radii.md - 2,
+    backgroundColor: colors.accentSurface,
+  },
+  name: { fontFamily: fonts.uiSemiBold, fontSize: fontSizes.bodyLarge },
   empty: { padding: spacing.xl, textAlign: "center" },
 });

@@ -161,5 +161,8 @@
   "onboarding.level.B1.sub": "Uzun metinleri takılarak da olsa okurum",
   "onboarding.level.B2": "İyi",
   "onboarding.level.B2.sub": "Romanları rahat okurum, bazı kelimelere bakarım",
-  "reader.firstHint": "Bilmediğin bir kelimeye dokun."
+  "reader.firstHint": "Bilmediğin bir kelimeye dokun.",
+  "onboarding.guessLabel": "Şimdilik tahminimiz",
+  "onboarding.guess": "{level} basamağı · ~{words} kelime",
+  "language.progressSaved": "ilerlemen kayıtlı"
 }

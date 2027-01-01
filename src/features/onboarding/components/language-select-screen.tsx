@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "@/core/localization";
 import { useSession } from "@/core/shared/session";
 import { spacing } from "@/core/shared/theme";
 import { Button, Screen } from "@/core/shared/ui";
+import { readKnownLevels } from "../services/known-levels";
 import { useAccountSetup } from "../hooks/use-account-setup";
 import { decideLanguageStep, targetOptionsFor } from "../utils/language-step";
 import { LanguageList } from "./language-list";
@@ -18,6 +19,10 @@ export function LanguageSelectScreen() {
   );
   const [native, setNative] = useState<LanguageCode | null>(null);
   const [target, setTarget] = useState<LanguageCode | null>(null);
+  const [levels, setLevels] = useState<Partial<Record<LanguageCode, CefrLevel>>>({});
+  useEffect(() => {
+    readKnownLevels().then(setLevels);
+  }, []);
   if (!languages || !step) return <Screen>{null}</Screen>;
 
   const nativeCode = native ?? step.native;
@@ -35,6 +40,7 @@ export function LanguageSelectScreen() {
             title={t("language.nativeTitle")}
             options={languages.native}
             selected={nativeCode}
+            levels={{}}
             onSelect={setNative}
           />
         )}
@@ -43,6 +49,7 @@ export function LanguageSelectScreen() {
             title={t("language.targetTitle")}
             options={targetOptions}
             selected={targetCode}
+            levels={levels}
             onSelect={setTarget}
           />
         )}
