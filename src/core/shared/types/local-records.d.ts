@@ -12,7 +12,7 @@ interface LocalChapterRecord {
 }
 
 interface LocalMeta {
-  key: "lastSyncAt" | "deviceId" | "schemaVersion" | "onboardingDone" | "analyticsConsent";
+  key: "lastSyncAt" | "deviceId" | "schemaVersion" | "onboardingDone" | "analyticsConsent" | "levelsByLanguage";
   value: string;
 }
 

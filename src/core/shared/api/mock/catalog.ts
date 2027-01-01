@@ -6,6 +6,7 @@ import {
   MOCK_STORY_ID,
 } from "./story-lantern";
 import { mockState } from "./controls";
+import { buildKeyChapter, FIRST_STORY_ID } from "./onboarding";
 
 // Mock kütüphane: gerçek metni yalnızca "The Keeper of Gull Rock" taşır; diğer hikaye ve serilerin
 // bölümleri aynı örnek metinden üretilir (`<id>-ch<n>`), böylece her kart okunabilir.
@@ -129,6 +130,9 @@ const stories: StorySummary[] = [
   { ...lantern, categoryIds: ["cat-mystery"] },
   story("mock-story-clockmaker", "The Clockmaker's Note", "mystery", "short", [
     "cat-mystery",
+    "cat-short",
+  ]),
+  story(FIRST_STORY_ID, "The Key on the Beach", "mystery", "short", [
     "cat-short",
   ]),
   story("mock-story-tea", "Two Cups of Tea", "slice_of_life", "short", [
@@ -335,6 +339,7 @@ export function buildCatalogChapter(
   const match = chapterId.match(/^(mock-(?:story|series)-[a-z-]+)-ch(\d+)$/);
   if (!match) return null;
   const [, ownerId, number] = match;
+  if (ownerId === FIRST_STORY_ID) return buildKeyChapter(chapterId, glossLanguage);
   const owner =
     stories.find((item) => item.id === ownerId) ??
     series.find((item) => item.id === ownerId);
@@ -366,4 +371,9 @@ export function getLevelStatus(): LevelStatus {
           ? "A1"
           : null,
   };
+}
+
+export function getFirstStory(): { story: StorySummary; chapterId: string } {
+  const found = stories.find((item) => item.id === FIRST_STORY_ID)!;
+  return { story: found, chapterId: `${FIRST_STORY_ID}-ch1` };
 }

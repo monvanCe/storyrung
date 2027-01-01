@@ -7,6 +7,7 @@ import { colors } from "../shared/theme";
 import { SessionProvider } from "../shared/session";
 import { ToastProvider } from "../shared/ui";
 import { BootstrapGate } from "./bootstrap-gate";
+import { EntryRedirect } from "./entry-redirect";
 
 export function RootLayout() {
   return (
@@ -18,6 +19,7 @@ export function RootLayout() {
           <QueryClientProvider client={queryClient}>
             <ToastProvider>
               <BootstrapGate>
+                <EntryRedirect />
                 <Stack
                   screenOptions={{
                     headerShown: false,

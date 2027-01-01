@@ -72,7 +72,7 @@ beforeEach(async () => {
   await clearTokens();
 });
 
-it("açılışta misafir oturumu oluşur ve /v1/me oturuma yazılır", async () => {
+it("kayıtlı oturum yokken hesap açılmaz; config ve diller yüklenir", async () => {
   const renderer = createRoot();
   await act(async () => {
     renderer.render(
@@ -86,6 +86,6 @@ it("açılışta misafir oturumu oluşur ve /v1/me oturuma yazılır", async () 
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
   });
-  expect(textOf(renderer.container)).toContain("mock-user-1|free|en|5|1");
-  expect(await getTokens()).not.toBeNull();
+  expect(textOf(renderer.container)).toContain("null|free|en|5|1");
+  expect(await getTokens()).toBeNull();
 });
