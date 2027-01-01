@@ -7,3 +7,4 @@ export { getConfig } from "./config-api";
 export { getLanguages } from "./languages-api";
 export { createGuest } from "./auth-api";
 export { getMe } from "./me-api";
+export { queryClient } from "./query-client";

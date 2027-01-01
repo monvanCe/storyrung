@@ -6,7 +6,12 @@ import {
   saveUserWord,
 } from "@/core/shared/db";
 import { chapterUnits } from "../utils/chapter-units";
-import { chapterFinishedEvent, chapterStartedEvent, questionsAnsweredEvent, wordSeenEvent } from "../utils/events";
+import {
+  chapterFinishedEvent,
+  chapterStartedEvent,
+  questionsAnsweredEvent,
+  wordSeenEvent,
+} from "../utils/events";
 import { applySeenInChapter } from "../utils/word-rules";
 
 function blankProgress(chapterId: string, now: string): LocalChapterProgress {
@@ -32,14 +37,21 @@ export async function recordChapterStarted(chapterId: string): Promise<void> {
   await enqueueEvent(chapterStartedEvent(chapterId, now));
 }
 
-export async function recordChapterTap(chapterId: string, unitId: string, isNew: boolean): Promise<void> {
+export async function recordChapterTap(
+  chapterId: string,
+  unitId: string,
+  isNew: boolean,
+): Promise<void> {
   const now = new Date().toISOString();
-  const progress = (await getChapterProgress(chapterId)) ?? blankProgress(chapterId, now);
+  const progress =
+    (await getChapterProgress(chapterId)) ?? blankProgress(chapterId, now);
   await saveChapterProgress({
     ...progress,
     tapCount: progress.tapCount + 1,
     newWordTapCount: progress.newWordTapCount + (isNew ? 1 : 0),
-    tappedUnitIds: progress.tappedUnitIds.includes(unitId) ? progress.tappedUnitIds : [...progress.tappedUnitIds, unitId],
+    tappedUnitIds: progress.tappedUnitIds.includes(unitId)
+      ? progress.tappedUnitIds
+      : [...progress.tappedUnitIds, unitId],
     updatedAt: now,
   });
 }
@@ -54,14 +66,25 @@ export async function finishChapter(
 
   const now = new Date().toISOString();
   const progress = existing ?? blankProgress(chapter.id, now);
-  const words = new Map((await listUserWords(language)).map((word) => [word.unitId, word]));
-  const seen = applySeenInChapter(words, language, chapterUnits(chapter), new Set(progress.tappedUnitIds), now);
+  const words = new Map(
+    (await listUserWords(language)).map((word) => [word.unitId, word]),
+  );
+  const seen = applySeenInChapter(
+    words,
+    language,
+    chapterUnits(chapter),
+    new Set(progress.tappedUnitIds),
+    now,
+  );
   for (const word of seen) {
     await saveUserWord(word);
     await enqueueEvent(wordSeenEvent(word, chapter.id, now));
   }
 
-  const durationSec = Math.max(1, Math.round((Date.parse(now) - Date.parse(progress.startedAt)) / 1000));
+  const durationSec = Math.max(
+    1,
+    Math.round((Date.parse(now) - Date.parse(progress.startedAt)) / 1000),
+  );
   const finished = { ...progress, finishedAt: now, updatedAt: now };
   await saveChapterProgress(finished);
   await enqueueEvent(chapterFinishedEvent(finished, durationSec, now));
@@ -74,7 +97,13 @@ export async function recordAnswers(
   correct: number,
 ): Promise<void> {
   const now = new Date().toISOString();
-  const progress = (await getChapterProgress(chapterId)) ?? blankProgress(chapterId, now);
-  await saveChapterProgress({ ...progress, questionsCorrect: correct, questionsTotal: answers.length, updatedAt: now });
+  const progress =
+    (await getChapterProgress(chapterId)) ?? blankProgress(chapterId, now);
+  await saveChapterProgress({
+    ...progress,
+    questionsCorrect: correct,
+    questionsTotal: answers.length,
+    updatedAt: now,
+  });
   await enqueueEvent(questionsAnsweredEvent(chapterId, answers, now));
 }

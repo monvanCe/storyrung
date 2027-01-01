@@ -11,7 +11,12 @@ export async function recordTap(
   isNew: boolean,
 ): Promise<UserWord> {
   const now = new Date().toISOString();
-  const updated = applyTap(await getUserWord(language, unit.unitId), language, unit, now);
+  const updated = applyTap(
+    await getUserWord(language, unit.unitId),
+    language,
+    unit,
+    now,
+  );
   await saveUserWord(updated);
   await enqueueEvent(wordTappedEvent(unit, chapterId, sentenceId, now));
   await recordChapterTap(chapterId, unit.unitId, isNew);
@@ -24,7 +29,13 @@ export async function recordMark(
   status: "known" | "learning",
 ): Promise<UserWord> {
   const now = new Date().toISOString();
-  const updated = applyMark(await getUserWord(language, unit.unitId), language, unit, status, now);
+  const updated = applyMark(
+    await getUserWord(language, unit.unitId),
+    language,
+    unit,
+    status,
+    now,
+  );
   await saveUserWord(updated);
   await enqueueEvent(wordMarkedEvent(unit, status, now));
   return updated;

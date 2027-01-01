@@ -4,9 +4,15 @@ export const MOCK_STORY_ID = "mock-story-lantern";
 export const MOCK_CHAPTER_SHORT_ID = "mock-chapter-lantern-1";
 export const MOCK_CHAPTER_LONG_ID = "mock-chapter-lantern-2";
 
-const dictionary = {
-  "u-lantern": { meaning: "fener, lamba", note: "Deniz fenerinin tepesindeki büyük lamba." },
-  "u-stairs": { meaning: "merdiven, basamaklar", note: "Genelde çoğul kullanılır." },
+export const dictionary = {
+  "u-lantern": {
+    meaning: "fener, lamba",
+    note: "Deniz fenerinin tepesindeki büyük lamba.",
+  },
+  "u-stairs": {
+    meaning: "merdiven, basamaklar",
+    note: "Genelde çoğul kullanılır.",
+  },
   "u-old": { meaning: "eski, yaşlı" },
   "u-lighthouse": { meaning: "deniz feneri" },
   "u-dark": { meaning: "karanlık" },
@@ -18,9 +24,15 @@ const dictionary = {
   "u-night": { meaning: "gece" },
   "u-morning": { meaning: "sabah" },
   "u-home": { meaning: "ev; eve" },
-  "u-give-up": { meaning: "vazgeçmek", note: "Başka cümlede \"give up sugar\" şekeri bırakmak olur." },
+  "u-give-up": {
+    meaning: "vazgeçmek",
+    note: 'Başka cümlede "give up sugar" şekeri bırakmak olur.',
+  },
   "u-light": { meaning: "ışık" },
-  "u-flickered": { meaning: "titrek titrek yandı", note: "flicker fiilinin geçmiş hali." },
+  "u-flickered": {
+    meaning: "titrek titrek yandı",
+    note: "flicker fiilinin geçmiş hali.",
+  },
   "u-shore": { meaning: "kıyı" },
   "u-climbed": { meaning: "tırmandı", note: "climb fiilinin geçmiş hali." },
   "u-look-for": { meaning: "aradı", note: "look for: aramak." },
@@ -37,7 +49,11 @@ const shortQuestions: ChapterQuestion[] = [
     id: "q1",
     prompt: "Why did Mira light the lantern again?",
     kind: "multiple_choice",
-    options: ["Her grandfather asked her to.", "She hoped the boat was still out there.", "The wind was too cold."],
+    options: [
+      "Her grandfather asked her to.",
+      "She hoped the boat was still out there.",
+      "The wind was too cold.",
+    ],
     answerIndex: 1,
   },
   {
@@ -54,7 +70,11 @@ const longQuestions: ChapterQuestion[] = [
     id: "q1",
     prompt: "What did Mira do again and again?",
     kind: "multiple_choice",
-    options: ["She climbed the stairs.", "She sailed the boat.", "She went home."],
+    options: [
+      "She climbed the stairs.",
+      "She sailed the boat.",
+      "She went home.",
+    ],
     answerIndex: 0,
   },
   {
@@ -68,11 +88,17 @@ const longQuestions: ChapterQuestion[] = [
 
 const easierParagraphs = [
   ["~Mira went up the stairs.", "The lantern was dark.", "The wind was cold."],
-  ["Her grandfather looked for the lost boat. In the morning he {gave up|give up}."],
-  ["~Mira did not give up.", "She lit the lantern.", "The light found the shore."],
+  [
+    "Her grandfather looked for the lost boat. In the morning he {gave up|give up}.",
+  ],
+  [
+    "~Mira did not give up.",
+    "She lit the lantern.",
+    "The light found the shore.",
+  ],
 ];
 
-const shortParagraphs = [
+export const shortParagraphs = [
   [
     "~Mira climbed the stairs of the old lighthouse.",
     "The lantern at the top was dark, and the wind was cold.",
@@ -101,7 +127,7 @@ const longPool = [
     "The waves were loud, and the lantern flickered in the dark.",
   ],
   [
-    "Her grandfather said, \"A lost boat needs a light.\"",
+    'Her grandfather said, "A lost boat needs a light."',
     "So ~Mira climbed the stairs again and again.",
   ],
   [
@@ -129,7 +155,10 @@ export function buildShortChapter(glossLanguage: LanguageCode): Chapter {
   });
 }
 
-export function buildEasierChapter(chapterId: string, glossLanguage: LanguageCode): Chapter | null {
+export function buildEasierChapter(
+  chapterId: string,
+  glossLanguage: LanguageCode,
+): Chapter | null {
   if (chapterId !== MOCK_CHAPTER_SHORT_ID) return null;
   return buildChapter({
     id: `${chapterId}-easier`,

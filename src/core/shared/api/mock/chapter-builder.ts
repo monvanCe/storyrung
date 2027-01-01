@@ -23,7 +23,11 @@ function tokenizeSentence(
 ): Token[] {
   const tokens: Token[] = [];
   const pieces = markup.match(/\{[^}]+\}[.,!?;:]*|\S+/g) ?? [];
-  const push = (text: string, unit: { id: string; type: UnitType } | null, trailingSpace: boolean) => {
+  const push = (
+    text: string,
+    unit: { id: string; type: UnitType } | null,
+    trailingSpace: boolean,
+  ) => {
     const entry = unit ? dictionary[unit.id] : null;
     let glossId: string | null = null;
     if (unit && entry) {
@@ -52,11 +56,18 @@ function tokenizeSentence(
     const spaceAfter = index < pieces.length - 1;
     const phrase = piece.match(/^\{([^}]+)\}([.,!?;:]*)$/);
     const body = phrase ? phrase[1] : piece;
-    const punctuation = phrase ? phrase[2] : (piece.match(/[.,!?;:]+$/)?.[0] ?? "");
-    const core = phrase ? body.split("|")[0] : body.slice(0, body.length - punctuation.length);
+    const punctuation = phrase
+      ? phrase[2]
+      : (piece.match(/[.,!?;:]+$/)?.[0] ?? "");
+    const core = phrase
+      ? body.split("|")[0]
+      : body.slice(0, body.length - punctuation.length);
 
     if (phrase) {
-      const unit = { id: unitIdOf(body.split("|")[1] ?? core), type: "phrase" as UnitType };
+      const unit = {
+        id: unitIdOf(body.split("|")[1] ?? core),
+        type: "phrase" as UnitType,
+      };
       const words = core.split(" ");
       words.forEach((word, wordIndex) => {
         const last = wordIndex === words.length - 1;
@@ -67,7 +78,11 @@ function tokenizeSentence(
     } else if (core.startsWith("~")) {
       push(core.slice(1), null, !punctuation && spaceAfter);
     } else {
-      push(core, { id: unitIdOf(core), type: "lemma" }, !punctuation && spaceAfter);
+      push(
+        core,
+        { id: unitIdOf(core), type: "lemma" },
+        !punctuation && spaceAfter,
+      );
     }
     if (punctuation) push(punctuation, null, spaceAfter);
   });
@@ -97,7 +112,10 @@ export function buildChapter(params: {
       const id = `s${sentenceCounter}`;
       const tokens = tokenizeSentence(markup, id, params.dictionary, glosses);
       wordCount += markup.split(/\s+/).length;
-      const text = tokens.map((token) => token.text + (token.trailingSpace ? " " : "")).join("").trim();
+      const text = tokens
+        .map((token) => token.text + (token.trailingSpace ? " " : ""))
+        .join("")
+        .trim();
       return { id, text, tokens };
     }),
   }));

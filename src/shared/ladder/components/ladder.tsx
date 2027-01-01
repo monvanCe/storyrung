@@ -12,7 +12,12 @@ interface Props {
 // Basamağın parçaları: dolanlar altın, son dolan parlak, kalanlar sönük.
 export function Ladder({ level, filled, accessibilityLabel }: Props) {
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={styles.rung}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}
+      style={styles.rung}
+    >
       <Text variant="label" color="accent" style={styles.level}>
         {level}
       </Text>
@@ -44,7 +49,12 @@ const styles = StyleSheet.create({
   },
   level: { position: "absolute", left: -spacing.xl - spacing.sm },
   segments: { flex: 1, flexDirection: "row", gap: 3 },
-  segment: { flex: 1, height: 9, borderRadius: 3, backgroundColor: colors.segment },
+  segment: {
+    flex: 1,
+    height: 9,
+    borderRadius: 3,
+    backgroundColor: colors.segment,
+  },
   filled: { backgroundColor: colors.accent },
   last: { backgroundColor: colors.accentHigh },
 });

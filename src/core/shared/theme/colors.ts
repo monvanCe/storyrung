@@ -33,3 +33,6 @@ export const colors = {
   dangerBorder: "#E58A8A",
   overlay: "rgba(5, 8, 16, 0.6)",
 } as const;
+
+// Kitap kapaklarının sırt renkleri (tasarımdaki kitaplar); coverSeed hangisinin seçileceğini belirler.
+export const coverColors = ["#2A3B66", "#4A3A6B", "#6B4A33", "#2F4E44", "#3E5C7A", "#5A4A2A", "#5A3F6E"] as const;

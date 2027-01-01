@@ -1,8 +1,16 @@
 import { ApiException } from "@/core/shared/api";
-import { getChapterRecord, getStoryJson, saveChapterRecord, saveStoryJson } from "@/core/shared/db";
+import {
+  getChapterRecord,
+  getStoryJson,
+  saveChapterRecord,
+  saveStoryJson,
+} from "@/core/shared/db";
 import { getChapter, getStory } from "./chapter-api";
 
-async function download(chapterId: string, etag?: string): Promise<Chapter | null> {
+async function download(
+  chapterId: string,
+  etag?: string,
+): Promise<Chapter | null> {
   const response = await getChapter(chapterId, etag);
   if (response.status === 304 || !response.data) return null;
   const chapter = response.data;
@@ -30,7 +38,12 @@ export async function loadChapter(chapterId: string): Promise<Chapter> {
     return JSON.parse(record.json) as Chapter;
   }
   const chapter = await download(chapterId);
-  if (!chapter) throw new ApiException({ status: 304, code: "INTERNAL", message: "empty chapter" });
+  if (!chapter)
+    throw new ApiException({
+      status: 304,
+      code: "INTERNAL",
+      message: "empty chapter",
+    });
   return chapter;
 }
 

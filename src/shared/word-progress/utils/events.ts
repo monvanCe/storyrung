@@ -10,7 +10,12 @@ export function wordTappedEvent(
     id: uuid(),
     occurredAt,
     type: "word_tapped",
-    payload: { unitId: unit.unitId, unitType: unit.unitType, chapterId, sentenceId },
+    payload: {
+      unitId: unit.unitId,
+      unitType: unit.unitType,
+      chapterId,
+      sentenceId,
+    },
   };
 }
 
@@ -27,11 +32,23 @@ export function wordMarkedEvent(
   };
 }
 
-export function chapterStartedEvent(chapterId: string, occurredAt: string): SyncEventInput {
-  return { id: uuid(), occurredAt, type: "chapter_started", payload: { chapterId } };
+export function chapterStartedEvent(
+  chapterId: string,
+  occurredAt: string,
+): SyncEventInput {
+  return {
+    id: uuid(),
+    occurredAt,
+    type: "chapter_started",
+    payload: { chapterId },
+  };
 }
 
-export function wordSeenEvent(word: UserWord, chapterId: string, occurredAt: string): SyncEventInput {
+export function wordSeenEvent(
+  word: UserWord,
+  chapterId: string,
+  occurredAt: string,
+): SyncEventInput {
   return {
     id: uuid(),
     occurredAt,
@@ -63,5 +80,10 @@ export function questionsAnsweredEvent(
   answers: { questionId: string; chosenIndex: number }[],
   occurredAt: string,
 ): SyncEventInput {
-  return { id: uuid(), occurredAt, type: "questions_answered", payload: { chapterId, answers } };
+  return {
+    id: uuid(),
+    occurredAt,
+    type: "questions_answered",
+    payload: { chapterId, answers },
+  };
 }
