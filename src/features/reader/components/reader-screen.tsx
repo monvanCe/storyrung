@@ -17,13 +17,14 @@ import { useWordCard } from "../hooks/use-word-card";
 import { ActionPills } from "./action-pills";
 import { ClosedFooter } from "./closed-footer";
 import { ReaderFade } from "./reader-fade";
+import { useScrollToSentence } from "../hooks/use-scroll-to-sentence";
 import { ReaderHeader } from "./reader-header";
 import { ReadingText } from "./reading-text";
 import { ReportSheet } from "./report-sheet";
 
 // Okuyucu: üst çubuk, ilerleme, hap düğmeler, dokunulabilir metin; altta anlam kartı, Bildir sayfası ya da "Bölümü bitir".
 export function ReaderScreen() {
-  const { chapterId } = useLocalSearchParams<{ chapterId: string }>();
+  const { chapterId, sentenceId } = useLocalSearchParams<{ chapterId: string; sentenceId?: string }>();
   const { t } = useTranslation();
   const toast = useToast();
   const { state: session } = useSession();
@@ -37,6 +38,7 @@ export function ReaderScreen() {
   const report = useReport(chapter?.id);
   const position = useReadingPosition(standard);
   const started = useRef(false);
+  const { listRef, onScrollToIndexFailed } = useScrollToSentence(standard, sentenceId);
 
   useEffect(() => {
     if (standard && !started.current) {
@@ -77,6 +79,8 @@ export function ReaderScreen() {
         />}
       {chapter && (
         <FlatList
+          ref={listRef}
+          onScrollToIndexFailed={onScrollToIndexFailed}
           data={chapter.paragraphs}
           keyExtractor={(_, index) => String(index)}
           onScroll={position.onScroll}

@@ -7,13 +7,13 @@ import { Lamp } from "./lamp";
 import { Rise } from "./rise";
 
 // Seviye önerisi şeridi: yalnızca öneri varken görünür. Yukarı öneri panodaki metni kullanır.
-export function SuggestionStrip({ status }: { status: LevelStatus | undefined }) {
+export function SuggestionStrip({ status, storyId }: { status: LevelStatus | undefined; storyId: string | null }) {
   const { t } = useTranslation();
   if (!status || status.suggestion === "none" || !status.targetLevel) return null;
   const up = status.suggestion === "up";
   return (
     <Rise style={styles.wrap}>
-      <Pressable accessibilityRole="button" onPress={() => router.push(up ? "/ladder" : "/level/down")} style={styles.strip}>
+      <Pressable accessibilityRole="button" onPress={() => (up ? router.push("/ladder") : router.push({ pathname: "/level/down", params: storyId ? { storyId } : {} }))} style={styles.strip}>
         <Lamp style={styles.lamp} />
         <Text style={styles.text}>
           {up ? t("home.suggestUp", { next: t(`home.toLevel.${status.targetLevel}` as never) }) : t("levelStatus.down", { level: status.targetLevel })}

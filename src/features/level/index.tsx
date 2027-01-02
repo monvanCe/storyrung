@@ -1,4 +1,2 @@
-import { Placeholder } from "@/core/shared/ui";
-
-export const LevelUp = () => <Placeholder name="LevelUp" />;
-export const LevelDown = () => <Placeholder name="LevelDown" />;
+export { LevelUpScreen as LevelUp } from "./components/level-up-screen";
+export { LevelDownScreen as LevelDown } from "./components/level-down-screen";

@@ -9,6 +9,7 @@ export {
   getBookProgress,
   saveBookProgress,
   listBookProgress,
+  listChapterProgress,
 } from "./chapter-progress";
 export { enqueueEvent } from "./outbox";
 export * from "./schema";
