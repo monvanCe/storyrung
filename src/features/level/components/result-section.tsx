@@ -6,10 +6,12 @@ import { colors, fonts } from "@/core/shared/theme";
 import { Button, Text, useAnimation } from "@/core/shared/ui";
 import { numberAccusative } from "../utils/tr-numbers";
 import { RECHECK_BOOKS } from "../consts/level";
+import { AnswerReview } from "./answer-review";
 import { TextLink } from "./text-link";
 
 interface Props {
   result: QuizResult;
+  items: QuizViewItem[];
   level: CefrLevel; // quiz öncesi seviye
   target: CefrLevel;
   replaying: boolean;
@@ -33,7 +35,7 @@ function PassedHead({ target, title }: { target: CefrLevel; title: string }) {
 }
 
 // Sonuç: geçti (basamak yükselir, yeni hikaye daveti) ya da geçemedi (seviye aynı, yargılamayan dil).
-export function ResultSection({ result, level, target, replaying, onReplay }: Props) {
+export function ResultSection({ result, items, level, target, replaying, onReplay }: Props) {
   const { t } = useTranslation();
   const counts = { total: result.total, score: result.score, scoreAcc: numberAccusative(result.score) };
   if (result.passed) {
@@ -43,6 +45,7 @@ export function ResultSection({ result, level, target, replaying, onReplay }: Pr
           {!replaying && <PassedHead target={target} title={t("level.passedTitle")} />}
           <Text style={styles.text}>{t("level.passedText", { ...counts, target, back: t(`level.to.${level}` as never) })}</Text>
         </View>
+        <AnswerReview items={items} result={result} />
         <View style={styles.actions}>
           <Button label={t("level.firstStory", { level: target })} onPress={() => router.push("/new-story")} />
           <TextLink label={t("level.replay")} onPress={onReplay} muted size={14} />
@@ -56,6 +59,7 @@ export function ResultSection({ result, level, target, replaying, onReplay }: Pr
         <Text style={styles.title}>{t("level.failedTitle", { level: t(`level.at.${level}` as never) })}</Text>
         <Text style={styles.text}>{t("level.failedText", { ...counts, books: RECHECK_BOOKS })}</Text>
       </View>
+      <AnswerReview items={items} result={result} />
       <View style={styles.actions}>
         <Button label={t("level.seeWords")} onPress={() => router.navigate("/words")} />
         <TextLink label={t("level.backToReading")} onPress={() => router.navigate("/")} />
@@ -70,5 +74,5 @@ const styles = StyleSheet.create({
   badge: { fontFamily: fonts.display, fontSize: 40, lineHeight: 40, color: colors.accent },
   title: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28.8, flexShrink: 1 },
   text: { fontSize: 15, lineHeight: 23.25, color: colors.chipText },
-  actions: { marginTop: "auto", paddingHorizontal: 16, paddingBottom: 30, gap: 10 },
+  actions: { marginTop: "auto", paddingTop: 16, paddingHorizontal: 16, paddingBottom: 30, gap: 10 },
 });

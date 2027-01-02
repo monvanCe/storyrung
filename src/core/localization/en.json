@@ -346,5 +346,6 @@
   "levelDown.staySub": "I enjoy the challenge.",
   "levelDown.ok": "Done",
   "levelDown.artDown": "The lantern is moving down to rung {lower}",
-  "levelDown.artStay": "The lantern stays on rung {level}"
+  "levelDown.artStay": "The lantern stays on rung {level}",
+  "level.correctCount": "{count} correct"
 }

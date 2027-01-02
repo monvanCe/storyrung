@@ -96,9 +96,11 @@ export function LevelUpScreen() {
         )}
         {(flow.step === "passed" || flow.step === "failed") &&
           flow.result &&
+          flow.quiz &&
           flow.target && (
             <ResultSection
               result={flow.result}
+              items={flow.quiz.items}
               level={level}
               target={flow.target}
               replaying={flow.replaying}

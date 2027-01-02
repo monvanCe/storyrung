@@ -346,5 +346,6 @@
   "levelDown.staySub": "Zorlanmak hoşuma gidiyor.",
   "levelDown.ok": "Tamam",
   "levelDown.artDown": "Fener {lower} basamağına iniyor",
-  "levelDown.artStay": "Fener {level} basamağında kalıyor"
+  "levelDown.artStay": "Fener {level} basamağında kalıyor",
+  "level.correctCount": "{count} doğru"
 }
