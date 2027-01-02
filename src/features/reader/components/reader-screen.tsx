@@ -1,252 +1,116 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  FlatList,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native";
+import { useEffect, useMemo, useRef } from "react";
+import { FlatList, StyleSheet, View } from "react-native";
 import { useTranslation } from "@/core/localization";
 import { useSession } from "@/core/shared/session";
-import {
-  colors,
-  fonts,
-  fontSizes,
-  lampGradients,
-  radii,
-  spacing,
-  type LampLevel,
-} from "@/core/shared/theme";
-import { Button, DynamicSvg, IconButton, Screen, Text } from "@/core/shared/ui";
+import { lampBackground } from "@/core/shared/theme";
+import { ErrorState, LoadingState, Screen, useToast } from "@/core/shared/ui";
 import { useChapter } from "@/shared/chapter-download";
 import { MeaningCard } from "@/shared/word-card";
-import {
-  DEFAULT_ENCOUNTER_RULES,
-  recordChapterStarted,
-} from "@/shared/word-progress";
+import { recordChapterStarted } from "@/shared/word-progress";
+import { useChapterVariant } from "../hooks/use-chapter-variant";
 import { useReadingLayout } from "../hooks/use-reading-layout";
-import { useReport } from "../hooks/use-report";
 import { useReaderSettings } from "../hooks/use-reader-settings";
+import { useReadingPosition } from "../hooks/use-reading-position";
+import { useReport } from "../hooks/use-report";
 import { useWordCard } from "../hooks/use-word-card";
-import { ParagraphText } from "./paragraph-text";
+import { ActionPills } from "./action-pills";
+import { ClosedFooter } from "./closed-footer";
+import { ReaderFade } from "./reader-fade";
+import { ReaderHeader } from "./reader-header";
+import { ReadingText } from "./reading-text";
 import { ReportSheet } from "./report-sheet";
 
-const BACK_ICON = ["M15 5l-7 7 7 7"];
-const CARD_SPACE = 380;
-
+// Okuyucu: üst çubuk, ilerleme, hap düğmeler, dokunulabilir metin; altta anlam kartı, Bildir sayfası ya da "Bölümü bitir".
 export function ReaderScreen() {
-  const { chapterId, first } = useLocalSearchParams<{
-    chapterId: string;
-    first?: string;
-  }>();
-  const { t, language: uiLanguage } = useTranslation();
+  const { chapterId } = useLocalSearchParams<{ chapterId: string }>();
+  const { t } = useTranslation();
+  const toast = useToast();
   const { state: session } = useSession();
   const { settings } = useReaderSettings();
   const { state, reload } = useChapter(chapterId);
-  const chapter = state.status === "ready" ? state.data : null;
-  const { words, card, selectedKey, tap, mark, close } = useWordCard(
-    chapter,
-    session.targetLanguage,
-  );
+  const standard = state.status === "ready" ? state.data : null;
+  const variant = useChapterVariant(standard);
+  const chapter = variant.easier ?? standard;
+  const { words, card, selectedKey, tap, mark, close } = useWordCard(chapter, session.targetLanguage);
   const layout = useReadingLayout();
   const report = useReport(chapter?.id);
-  const [progress, setProgress] = useState(0);
+  const position = useReadingPosition(standard);
   const started = useRef(false);
-  const [hasTapped, setHasTapped] = useState(false);
 
   useEffect(() => {
-    if (chapter && !started.current) {
+    if (standard && !started.current) {
       started.current = true;
-      recordChapterStarted(chapter.id);
+      recordChapterStarted(standard.id);
     }
-  }, [chapter]);
-
-  const onTap = useCallback(
-    (segment: TextSegment) => {
-      setHasTapped(true);
-      tap(segment);
-    },
-    [tap],
-  );
+  }, [standard]);
+  useEffect(() => {
+    if (variant.errorCode) toast(t(`error.${variant.errorCode}`));
+  }, [variant.errorCode, toast, t]);
 
   const reportedSentence = useMemo(
     () =>
-      chapter?.paragraphs
-        .flatMap((paragraph) => paragraph.sentences)
-        .find((item) => item.id === report.sentenceId)?.text ?? "",
+      chapter?.paragraphs.flatMap((paragraph) => paragraph.sentences).find((item) => item.id === report.sentenceId)?.text ?? "",
     [chapter, report.sentenceId],
   );
-  const newUnitIds = useMemo(
-    () => new Set(chapter?.newUnitIds ?? []),
-    [chapter],
-  );
-
-  const onScroll = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { contentOffset, contentSize, layoutMeasurement } =
-        event.nativeEvent;
-      const scrollable = contentSize.height - layoutMeasurement.height;
-      setProgress(
-        scrollable > 0
-          ? Math.min(1, Math.max(0, contentOffset.y / scrollable))
-          : 1,
-      );
-    },
-    [],
-  );
-
-  const goBack = () =>
-    router.canGoBack() ? router.back() : router.replace("/");
+  const newUnitIds = useMemo(() => new Set(chapter?.newUnitIds ?? []), [chapter]);
+  const lamp = lampBackground(settings.lamp);
+  const reportOpen = report.sentenceId !== null;
+  const openReport = (sentenceId: string) => {
+    close();
+    report.open(sentenceId);
+  };
 
   return (
-    <Screen gradient={lampGradients[settings.lampWarmth as LampLevel]}>
-      <View style={styles.header}>
-        <IconButton accessibilityLabel={t("reader.back")} onPress={goBack}>
-          <DynamicSvg paths={BACK_ICON} />
-        </IconButton>
-        <View style={styles.titleBlock}>
-          {chapter && (
-            <>
-              <Text
-                variant="caption"
-                color="textMuted"
-                style={styles.chapterLabel}
-              >
-                {t("reader.chapter", { index: chapter.index })}
-              </Text>
-              <Text style={styles.title}>{chapter.title}</Text>
-            </>
-          )}
-        </View>
-        <IconButton
-          accessibilityLabel={t("reader.settingsLabel")}
-          onPress={() => router.push(`/read/${chapterId}/settings`)}
-        >
-          <Text style={styles.settingsGlyph}>Aa</Text>
-        </IconButton>
-      </View>
-      <View style={styles.progressTrack}>
-        <View
-          style={[
-            styles.progressFill,
-            { width: `${Math.round(progress * 100)}%` },
-          ]}
-        />
-      </View>
+    <Screen background={lamp.background} backgroundColor={lamp.backgroundColor}>
+      <ReaderHeader chapterId={chapterId} index={standard?.index ?? null} title={standard?.title ?? ""} fraction={position.fraction} />
+      <ActionPills easier={!!variant.easier} pinned={variant.pinned} onEasier={variant.toggleEasier} onPinned={variant.togglePinned} />
 
-      {first === "1" && chapter && !hasTapped && (
-        <View style={styles.firstHint}>
-          <Text color="accentHigh">{t("reader.firstHint")}</Text>
-        </View>
-      )}
-
-      {state.status === "loading" && (
-        <Text style={styles.centered}>{t("common.loading")}</Text>
-      )}
-      {state.status === "error" && (
-        <View style={styles.errorBlock}>
-          <Text>{t(`error.${state.code}`)}</Text>
-          <Button label={t("common.retry")} onPress={reload} />
-        </View>
-      )}
+      {state.status === "loading" && <LoadingState label={t("states.loading")} />}
+      {state.status === "error" && <ErrorState
+          title={t("states.errorTitle")}
+          text={t("states.errorText")}
+          retryLabel={t("states.retry")}
+          onRetry={reload}
+          otherLabel={t("states.downloads")}
+          onOther={() => router.replace("/library")}
+        />}
       {chapter && (
         <FlatList
           data={chapter.paragraphs}
           keyExtractor={(_, index) => String(index)}
-          onScroll={onScroll}
+          onScroll={position.onScroll}
           scrollEventThrottle={64}
           initialNumToRender={8}
           windowSize={7}
           contentContainerStyle={styles.content}
-          renderItem={({ item }) => (
-            <View style={styles.paragraph}>
-              <ParagraphText
-                paragraph={item}
-                newUnitIds={newUnitIds}
-                words={words}
-                settings={settings}
-                layout={layout}
-                selectedKey={selectedKey}
-                reportingSentenceId={report.sentenceId}
-                onTap={onTap}
-                onReport={report.open}
-              />
-            </View>
+          renderItem={({ item, index }) => (
+            <ReadingText
+              paragraph={item}
+              isLast={index === chapter.paragraphs.length - 1}
+              newUnitIds={newUnitIds}
+              words={words}
+              settings={settings}
+              layout={layout}
+              selectedKey={selectedKey}
+              reportingSentenceId={report.sentenceId}
+              onTap={tap}
+              onReport={openReport}
+            />
           )}
         />
       )}
 
+      {chapter && <ReaderFade tall={reportOpen} />}
       {chapter && <ReportSheet sentence={reportedSentence} report={report} />}
-      {chapter && card && (
-        <MeaningCard
-          model={card}
-          knownAfter={DEFAULT_ENCOUNTER_RULES.knownAfter}
-          onKnown={() => mark("known")}
-          onLearning={() => mark("learning")}
-        />
-      )}
-      {chapter && !card && (
-        <View style={styles.footer}>
-          <Text variant="caption" color="textMuted" style={styles.hint}>
-            {t("reader.hint")}
-          </Text>
-          <Button
-            variant="secondary"
-            label={t("reader.finish")}
-            onPress={() => router.push(`/chapter-end/${chapter.id}`)}
-          />
-        </View>
-      )}
+      {chapter && card && !reportOpen && <MeaningCard model={card} onKnown={() => mark("known")} onLearning={() => mark("learning")} />}
+      {chapter && !card && !reportOpen && <ClosedFooter chapterId={standard?.id ?? chapter.id} />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  firstHint: {
-    alignSelf: "flex-start",
-    marginHorizontal: spacing.xl,
-    marginTop: spacing.md,
-    paddingVertical: spacing.sm + 2,
-    paddingHorizontal: spacing.lg - 2,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.accentDim,
-    backgroundColor: colors.surfaceMuted,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-  },
-  titleBlock: { alignItems: "center", gap: spacing.xs / 2 },
-  chapterLabel: { textTransform: "uppercase", letterSpacing: 1 },
-  title: { fontFamily: fonts.display, fontSize: fontSizes.bodyLarge },
-  settingsGlyph: { fontFamily: fonts.reading, fontSize: fontSizes.bodyLarge },
-  progressTrack: {
-    marginHorizontal: spacing.xl,
-    marginTop: spacing.sm + 2,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: colors.segment,
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: 2,
-    backgroundColor: colors.accent,
-  },
-  content: { padding: spacing.xl, paddingBottom: CARD_SPACE },
-  paragraph: { marginBottom: spacing.lg },
-  centered: { textAlign: "center", marginTop: spacing.xxl },
-  errorBlock: { alignItems: "center", gap: spacing.lg, padding: spacing.xl },
-  footer: {
-    position: "absolute",
-    left: spacing.lg,
-    right: spacing.lg,
-    bottom: spacing.xl,
-    gap: spacing.md,
-  },
-  hint: { textAlign: "center" },
+  content: { paddingTop: 26, paddingHorizontal: 24, paddingBottom: 380 },
+  centered: { textAlign: "center", marginTop: 48 },
+  error: { alignItems: "center", gap: 16, padding: 24 },
 });

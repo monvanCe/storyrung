@@ -1,8 +1,8 @@
 import { http } from "@/core/shared/api";
 
-export async function getPlacement(): Promise<PlacementItem[]> {
-  const response = await http.get<{ items: PlacementItem[] }>("/onboarding/placement");
-  return response.items;
+export async function getPlacement(): Promise<PlacementSentence[]> {
+  const response = await http.get<{ sentences: PlacementSentence[] }>("/onboarding/placement");
+  return response.sentences;
 }
 
 export function submitPlacement(request: PlacementRequest): Promise<PlacementResult> {

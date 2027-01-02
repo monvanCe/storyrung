@@ -18,6 +18,7 @@ export const mockState = {
   tokenCounter: 0,
   profile: null as UserProfile | null,
   following: new Set<string>(),
+  notifyCategories: new Set<string>(),
   levelSuggestion: "none" as "up" | "down" | "none",
 };
 
@@ -39,5 +40,6 @@ export function resetMock(): void {
   mockState.tokenCounter = 0;
   mockState.profile = null;
   mockState.following = new Set();
+  mockState.notifyCategories = new Set();
   mockState.levelSuggestion = "none";
 }

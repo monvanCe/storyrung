@@ -2,6 +2,7 @@ export const fonts = {
   display: "Fraunces_600SemiBold",
   displayMedium: "Fraunces_500Medium",
   reading: "Literata_400Regular",
+  readingMedium: "Literata_500Medium",
   readingItalic: "Literata_400Regular_Italic",
   ui: "Inter_400Regular",
   uiMedium: "Inter_500Medium",

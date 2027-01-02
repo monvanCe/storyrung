@@ -121,3 +121,10 @@ description: |
 globs:
 alwaysApply: true
 ---
+
+# design-fidelity
+---
+description: Tasarımı birebir uygula (ölçü, renk, font, tüm animasyon ve efektler). Tasarımda olmayan öğe icat etme; plan ve tasarım dosyalarına dokunma. Bir efekt birebir uygulanamıyorsa dur ve Ömer'e sor. Çelişkiyi sessizce çözme.
+globs:
+alwaysApply: true
+---

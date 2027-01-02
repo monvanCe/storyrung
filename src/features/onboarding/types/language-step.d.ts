@@ -1,7 +1,6 @@
-// Dil seçiminin hangi listeleri sorması gerektiği ve sormadıklarının hazır değeri.
+// Dil ekranı yalnızca iki liste de tek seçenekliyse atlanır; atlanınca hazır değerler kullanılır.
 interface LanguageStep {
-  askNative: boolean;
-  askTarget: boolean;
+  skip: boolean;
   native: LanguageCode;
   target: LanguageCode;
 }

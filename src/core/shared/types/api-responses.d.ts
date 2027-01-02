@@ -19,6 +19,7 @@ interface AppConfig {
   lifetimeTrialStories: number;          // free tadımlık hakkı, 0 ise yok
   features: { tts: boolean; classics: boolean; characterChat: boolean; pasteText: boolean };
   defaultLanguages: { native: LanguageCode; target: LanguageCode; ui: LanguageCode };
+  vocabularyByLevel: Record<CefrLevel, number>; // ara tahmin kartı için seviye başına tahmini kelime sayısı
   supportEmail: string;                  // destek adresi
   privacyPolicyUrl: string;
   termsUrl: string;
@@ -57,6 +58,16 @@ interface MeResponse {
   entitlement: Entitlement;
   quota: QuotaStatus;
   linkedProviders: AuthProvider[];
+  stats: UserStats;                      // Profil, WordMap ve Writing'deki sayılar; hedef dil için
+}
+
+interface UserStats {
+  booksFinished: number;
+  knownWords: number;
+  learningWords: number;
+  newWordsThisWeek: number;
+  readingMinutes: number;
+  lastBookKnownRatio: number | null;     // 0–1
 }
 
 interface QuotaStatus {
@@ -68,15 +79,24 @@ interface QuotaStatus {
   resetAt: string;
 }
 
+interface PlacementSentence {
+  id: string;
+  text: string;                          // hedef dilde kısa cümle
+  items: PlacementItem[];                // bu cümlede dokunulabilen ve sayılan hedef kelimeler
+}
+
 interface PlacementItem {
   lemmaId: string;
-  text: string;
+  text: string;                          // kelimenin cümlede geçtiği hali
   level: CefrLevel;
+  start: number;                         // PlacementSentence.text içinde başlangıç (UTF-16)
+  end: number;                           // bitiş (hariç)
 }
 
 interface PlacementResult {
   level: CefrLevel;
   seededKnownCount: number;              // "biliyorum" olarak işaretlenen kelime sayısı
+  estimatedKnownWords: number;           // "~1.400 kelime"
 }
 
 interface StorySummary {
@@ -91,6 +111,7 @@ interface StorySummary {
   source: "ai" | "public_domain_adapted";
   chapterCount: number;
   coverSeed: string;
+  readingMinutes?: number;               // tek bölümlük hikayenin tahmini okuma süresi (dk)
 }
 
 interface SeriesSummary {
@@ -156,7 +177,7 @@ interface JobAccepted {
 interface JobStatus {
   id: string;
   kind: "personal_story" | "series_chapter" | "easier_rewrite";
-  status: "queued" | "writing" | "checking" | "glossing" | "done" | "failed" | "rejected";
+  status: "queued" | "planning" | "writing" | "checking" | "glossing" | "done" | "failed" | "rejected";
   progress: number;                      // 0–1, Writing ekranındaki animasyon için
   storyId: string | null;
   seriesId: string | null;
@@ -174,9 +195,17 @@ interface WordDetail {
     language: LanguageCode;              // kelimenin dili
     baseGloss: string;                   // genel anlam, kullanıcının ana dilinde
     glossLanguage: LanguageCode;
+    forms: string[];                     // çekimler; ifadede boş
   };
   userWord: UserWord | null;
   recentSentences: { chapterId: string; sentenceId: string; text: string; meaning: string }[];
+  nextOccurrence: {
+    chapterId: string;
+    chapterIndex: number;
+    chapterTitle: string;
+    storyTitle: string;
+    teaser: string | null;
+  } | null;
 }
 
 interface UserWordListItem {

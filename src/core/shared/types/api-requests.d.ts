@@ -43,6 +43,7 @@ interface CreateStoryRequest {
   idea: string | null;                   // en fazla 300 karakter
   weaveUnitIds: string[];                // en fazla 10
   asSeries: boolean;
+  continueFromSeriesId: string | null;   // kütüphane serisini kişisel olarak sürdür
 }
 
 interface UpdateSeriesRequest {

@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useTranslation } from "@/core/localization";
-import { colors, fonts, radii, spacing } from "@/core/shared/theme";
+import { colors, fonts } from "@/core/shared/theme";
 import { Button, Sheet, Text } from "@/core/shared/ui";
 import { SELF_SELECT_LEVELS } from "../consts/onboarding";
+
+const LevelRow = Animated.createAnimatedComponent(Pressable);
 
 interface Props {
   visible: boolean;
@@ -18,13 +21,13 @@ export function LevelSheet({ visible, busy, onClose, onStart }: Props) {
   const [level, setLevel] = useState<CefrLevel>("A2");
   return (
     <Sheet visible={visible} onClose={onClose} closeLabel={t("common.close")}>
-      <Text variant="heading">{t("onboarding.sheetTitle")}</Text>
-      <Text variant="body" color="textMuted">
-        {t("onboarding.sheetNote")}
+      <Text style={styles.title}>{t("onboarding.sheetTitle")}</Text>
+      <Text style={styles.note}>
+        {t("onboarding.sheetNote")} <Text style={styles.link}>{t("onboarding.sheetNoteLink")}</Text>.
       </Text>
       <View style={styles.levels}>
         {SELF_SELECT_LEVELS.map((code) => (
-          <Pressable
+          <LevelRow
             key={code}
             accessibilityRole="button"
             accessibilityState={{ selected: level === code }}
@@ -36,34 +39,41 @@ export function LevelSheet({ visible, busy, onClose, onStart }: Props) {
             </Text>
             <View style={styles.names}>
               <Text style={styles.name}>{t(`onboarding.level.${code}`)}</Text>
-              <Text variant="caption" color="textMuted">
-                {t(`onboarding.level.${code}.sub`)}
-              </Text>
+              <Text style={styles.sub}>{t(`onboarding.level.${code}.sub`)}</Text>
             </View>
-          </Pressable>
+          </LevelRow>
         ))}
       </View>
-      <Button label={t("onboarding.startAt", { level })} loading={busy} onPress={() => onStart(level)} />
+      <View style={styles.start}>
+        <Button label={t("onboarding.startAt", { level })} loading={busy} onPress={() => onStart(level)} />
+      </View>
       <Button variant="ghost" label={t("onboarding.backToTest")} onPress={onClose} />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  levels: { gap: spacing.sm },
+  title: { fontFamily: fonts.display, fontSize: 22 },
+  note: { fontSize: 14, lineHeight: 20.3, color: colors.textMuted },
+  link: { color: colors.accent },
+  levels: { gap: 12 },
   row: {
     minHeight: 60,
-    paddingHorizontal: spacing.md + 2,
+    paddingHorizontal: 14,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md + 2,
-    borderRadius: radii.lg,
+    gap: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.borderStrong,
     backgroundColor: colors.inputSurface,
+    transitionProperty: ["borderColor", "backgroundColor"],
+    transitionDuration: "0.25s",
   },
-  rowActive: { borderColor: colors.accent, backgroundColor: colors.accentSurface },
+  rowActive: { borderColor: colors.accent, backgroundColor: colors.selected },
   code: { width: 44, fontFamily: fonts.display, fontSize: 20 },
   names: { flex: 1, gap: 2 },
-  name: { fontFamily: fonts.uiSemiBold },
+  name: { fontFamily: fonts.uiSemiBold, fontSize: 15 },
+  sub: { fontSize: 12, color: colors.textMuted },
+  start: { marginTop: 4 },
 });

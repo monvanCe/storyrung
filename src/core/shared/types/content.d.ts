@@ -17,6 +17,9 @@ interface Category {
   coverSeed: string;
   order: number;                          // listede sıra
   isComingSoon: boolean;                  // ör. klasikler sonraki sürümde
+  storyCount: number;                     // itemCount'un tek hikaye kısmı
+  seriesCount: number;                    // itemCount'un seri kısmı
+  notifyRequested: boolean;               // isComingSoon iken "Haber ver" istendi mi
 }
 
 interface Series {
@@ -70,8 +73,15 @@ interface Chapter {
   questions: ChapterQuestion[];
   newUnitIds: string[];                   // bu bölümde ilk kez tanıtılanlar
   recurringUnitIds: string[];             // önceki bölümlerden bilerek tekrar edilenler
+  recurrenceHints: RecurrenceHint[];      // birimlerin aynı hikayede sonra geçtiği ilk bölüm
   publishedAt: string;
   contentVersion: number;
+}
+
+interface RecurrenceHint {
+  unitId: string;
+  nextChapterId: string | null;
+  nextChapterIndex: number | null;
 }
 
 interface Paragraph {

@@ -1,21 +1,26 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "@/core/localization";
-import { colors, fonts, fontSizes, radii, sizes, spacing } from "@/core/shared/theme";
+import { useSession } from "@/core/shared/session";
+import { colors, fonts } from "@/core/shared/theme";
 import { Button, DynamicSvg, Screen, Text } from "@/core/shared/ui";
-import { LEVEL_WORD_ESTIMATE, WELCOME_LADDER } from "../consts/onboarding";
+import { WELCOME_LADDER } from "../consts/onboarding";
 import { usePlacement } from "../hooks/use-placement";
+import { LanternCone } from "./lantern-cone";
 import { LevelSheet } from "./level-sheet";
+import { SentenceCard } from "./sentence-card";
 import { StepBar } from "./step-bar";
 
 export function PlacementScreen() {
   const { t, language } = useTranslation();
+  const { appConfig } = useSession();
   const placement = usePlacement();
   const [picking, setPicking] = useState(false);
-  const line = placement.lines[placement.lineIndex] ?? [];
+  const sentence = placement.sentences[placement.lineIndex];
+  const words = appConfig?.vocabularyByLevel[placement.guess] ?? 0;
 
   return (
-    <Screen>
+    <Screen backgroundColor={colors.background} background="none">
       <View style={styles.top}>
         <StepBar current={2} total={3} />
         <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={styles.self}>
@@ -24,11 +29,12 @@ export function PlacementScreen() {
           </Text>
         </Pressable>
       </View>
+      <View style={styles.cone}>
+        <LanternCone />
+      </View>
       <View style={styles.copy}>
-        <Text variant="heading" style={styles.title}>
-          {t("onboarding.title")}
-        </Text>
-        <Text color="textMuted">{t("onboarding.subtitle")}</Text>
+        <Text style={styles.title}>{t("onboarding.title")}</Text>
+        <Text style={styles.subtitle}>{t("onboarding.subtitle")}</Text>
       </View>
 
       {placement.loading && <Text style={styles.centered}>{t("common.loading")}</Text>}
@@ -38,42 +44,22 @@ export function PlacementScreen() {
           <Button label={t("common.retry")} onPress={() => placement.retry()} />
         </View>
       )}
-      {line.length > 0 && (
+      {sentence && (
         <>
-          <View style={styles.card}>
-            {line.map((item) => {
-              const unknown = placement.tapped.has(item.lemmaId);
-              return (
-                <Pressable
-                  key={item.lemmaId}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: unknown }}
-                  onPress={() => placement.toggle(item.lemmaId)}
-                  style={[styles.word, unknown && styles.wordUnknown]}
-                >
-                  <Text style={[styles.wordText, unknown && styles.wordTextUnknown]}>{item.text}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Text variant="caption" color="textMuted" style={styles.progress}>
+          <SentenceCard key={sentence.id} sentence={sentence} tapped={placement.tapped} onToggle={placement.toggle} />
+          <Text style={styles.progress}>
             {t("onboarding.progress", {
               current: placement.lineIndex + 1,
-              total: placement.lines.length,
+              total: placement.sentences.length,
               taps: placement.tapped.size,
             })}
           </Text>
           <View style={styles.guess}>
             <DynamicSvg paths={WELCOME_LADDER} size={40} viewBox="0 0 34 40" color={colors.accent} strokeWidth={2} />
             <View style={styles.guessText}>
-              <Text variant="label" color="textMuted" style={styles.guessLabel}>
-                {t("onboarding.guessLabel")}
-              </Text>
+              <Text style={styles.guessLabel}>{t("onboarding.guessLabel")}</Text>
               <Text style={styles.guessValue}>
-                {t("onboarding.guess", {
-                  level: placement.guess,
-                  words: LEVEL_WORD_ESTIMATE[placement.guess].toLocaleString(language),
-                })}
+                {t("onboarding.guess", { level: placement.guess, words: words.toLocaleString(language) })}
               </Text>
             </View>
           </View>
@@ -81,74 +67,44 @@ export function PlacementScreen() {
       )}
 
       <View style={styles.footer}>
-        <Button
-          label={t("onboarding.next")}
-          loading={placement.busy && !picking}
-          disabled={line.length === 0}
-          onPress={placement.next}
-        />
+        <Button label={t("onboarding.next")} loading={placement.busy && !picking} disabled={!sentence} onPress={placement.next} />
+        <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={styles.self}>
+          <Text color="accent" style={styles.selfLabel}>
+            {t("onboarding.selfLevel")}
+          </Text>
+        </Pressable>
       </View>
-      <LevelSheet
-        visible={picking}
-        busy={placement.busy}
-        onClose={() => setPicking(false)}
-        onStart={placement.finish}
-      />
+      <LevelSheet visible={picking} busy={placement.busy} onClose={() => setPicking(false)} onStart={placement.finish} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  self: { minHeight: sizes.touchTarget, justifyContent: "center" },
-  selfLabel: { fontFamily: fonts.uiMedium },
-  copy: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, gap: spacing.sm + 2 },
-  title: { fontSize: 28 },
-  card: {
-    margin: spacing.lg,
-    marginTop: spacing.xl,
-    padding: spacing.lg,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.segment,
-    backgroundColor: colors.surface,
-  },
-  word: {
-    minHeight: sizes.touchTarget,
-    paddingHorizontal: spacing.md,
-    justifyContent: "center",
-    borderRadius: radii.md,
-    borderBottomWidth: 2,
-    borderBottomColor: "transparent",
-  },
-  wordUnknown: { borderBottomColor: colors.accent, backgroundColor: colors.accentSurface },
-  wordText: { fontFamily: fonts.reading, fontSize: fontSizes.bodyLarge + 3 },
-  wordTextUnknown: { color: colors.accentHigh },
+  top: { paddingTop: 26, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  self: { minHeight: 44, justifyContent: "center", alignItems: "center" },
+  selfLabel: { fontFamily: fonts.uiMedium, fontSize: 14 },
+  cone: { height: 170, marginTop: 4 },
+  copy: { paddingHorizontal: 24, gap: 10 },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32.2 },
+  subtitle: { fontSize: 15, lineHeight: 22.5, color: colors.textMuted },
+  progress: { marginTop: 10, marginHorizontal: 24, fontSize: 13, color: colors.textMuted },
   guess: {
-    margin: spacing.lg,
-    padding: spacing.lg,
+    marginTop: 18,
+    marginHorizontal: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    borderRadius: 18,
+    backgroundColor: colors.guess,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md + 2,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.accentDim,
-    backgroundColor: colors.surfaceRaised,
+    gap: 14,
   },
   guessText: { gap: 3 },
-  guessLabel: { textTransform: "none", letterSpacing: 0 },
-  guessValue: { fontFamily: fonts.uiSemiBold, fontSize: fontSizes.bodyLarge },
-  progress: { marginHorizontal: spacing.xl },
-  centered: { textAlign: "center", marginTop: spacing.xxl },
-  centeredBlock: { alignItems: "center", gap: spacing.lg, marginTop: spacing.xxl },
-  footer: { marginTop: "auto", paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
+  guessLabel: { fontSize: 13, color: colors.textMuted },
+  guessValue: { fontFamily: fonts.uiSemiBold, fontSize: 16 },
+  centered: { textAlign: "center", marginTop: 40 },
+  centeredBlock: { alignItems: "center", gap: 16, marginTop: 40 },
+  footer: { marginTop: "auto", paddingHorizontal: 16, paddingBottom: 30, gap: 6 },
 });

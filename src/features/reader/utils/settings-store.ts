@@ -1,8 +1,8 @@
 import { readSetting, writeSetting } from "@/core/shared/db";
 import {
   DEFAULT_READER_SETTINGS,
-  FONT_SCALE_MAX,
-  FONT_SCALE_MIN,
+  FONT_SIZE_MAX,
+  FONT_SIZE_MIN,
   SETTINGS_STORAGE_KEY,
 } from "../consts/reader-defaults";
 
@@ -16,10 +16,8 @@ function load(): ReaderSettings {
     return {
       ...DEFAULT_READER_SETTINGS,
       ...saved,
-      fontScale: Math.min(
-        FONT_SCALE_MAX,
-        Math.max(FONT_SCALE_MIN, saved.fontScale ?? 1),
-      ),
+      fontSize: Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, saved.fontSize ?? DEFAULT_READER_SETTINGS.fontSize)),
+      lamp: Math.min(100, Math.max(0, saved.lamp ?? DEFAULT_READER_SETTINGS.lamp)),
     };
   } catch {
     return DEFAULT_READER_SETTINGS;

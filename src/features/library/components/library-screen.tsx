@@ -1,31 +1,38 @@
-import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { useTranslation } from "@/core/localization";
-import { colors, fonts, fontSizes, radii, spacing } from "@/core/shared/theme";
-import { Screen, Text } from "@/core/shared/ui";
-import { localizedText, useCategories } from "@/shared/categories";
+import { useLevel } from "@/core/shared/session";
+import { EmptyState, ErrorState, LoadingState, Screen } from "@/core/shared/ui";
+import { useCategories } from "@/shared/categories";
 import { useCatalog, useMyLibrary } from "../hooks/use-library-pages";
+import { CatalogControls } from "./catalog-controls";
 import { ItemGrid } from "./item-grid";
-import { SegmentedTabs } from "./segmented-tabs";
+import { LibraryTopBar } from "./library-top-bar";
+import { ModeSwitch } from "./mode-switch";
+import { MyLibraryTabs } from "./my-library-tabs";
 
 type Mode = "mine" | "catalog";
 
+// Kütüphane: Kitaplığım (Okuyorum / Bitti / Hepsi) ve Katalog (tür çipleri, filtre) — Ana ekrandan açılan alt ekran.
 export function LibraryScreen() {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
+  const sessionLevel = useLevel();
   const [mode, setMode] = useState<Mode>("mine");
   const [filter, setFilter] = useState<MyLibraryFilter>("in_progress");
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [level, setLevel] = useState<CefrLevel>(sessionLevel);
+  const [kind, setKind] = useState<CatalogKind>("all");
+  const [filterOpen, setFilterOpen] = useState(false);
   const categories = useCategories();
   const mine = useMyLibrary(filter);
-  const catalog = useCatalog(categoryId);
+  const everything = useMyLibrary("all");
+  const catalog = useCatalog(categoryId, level, kind);
   const active = mode === "mine" ? mine : catalog;
 
   const header = (
-    <View style={styles.header}>
-      <Text variant="heading">{t("library.title")}</Text>
-      <SegmentedTabs
-        variant="segmented"
+    <View>
+      <LibraryTopBar />
+      <ModeSwitch
         selected={mode}
         onSelect={setMode}
         options={[
@@ -34,104 +41,54 @@ export function LibraryScreen() {
         ]}
       />
       {mode === "mine" ? (
-        <SegmentedTabs
-          variant="pills"
+        <MyLibraryTabs
           selected={filter}
           onSelect={setFilter}
           options={[
             { value: "in_progress", label: t("library.reading") },
             { value: "finished", label: t("library.finished") },
-            { value: "all", label: t("library.all") },
+            { value: "all", label: t("library.allCount", { count: everything.items.length }) },
           ]}
         />
       ) : (
-        <View style={styles.categoryBlock}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chips}
-          >
-            <CategoryPill
-              label={t("library.all")}
-              selected={categoryId === null}
-              onPress={() => setCategoryId(null)}
-            />
-            {categories.data?.map((category) => (
-              <CategoryPill
-                key={category.id}
-                label={localizedText(category.title, language)}
-                selected={categoryId === category.id}
-                onPress={() => setCategoryId(category.id)}
-              />
-            ))}
-          </ScrollView>
-          {categoryId && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push(`/category/${categoryId}`)}
-              style={styles.link}
-            >
-              <Text color="accent">{t("library.seeAll")}</Text>
-            </Pressable>
-          )}
-        </View>
+        <CatalogControls
+          categories={categories.data ?? []}
+          categoryId={categoryId}
+          onCategory={setCategoryId}
+          level={level}
+          onLevel={setLevel}
+          kind={kind}
+          onKind={setKind}
+          filterOpen={filterOpen}
+          onToggleFilter={() => setFilterOpen((open) => !open)}
+        />
       )}
     </View>
   );
+
+  const state = active.isPending ? (
+    <LoadingState label={t("states.loading")} />
+  ) : active.isError ? (
+    <ErrorState
+      title={t("states.errorTitle")}
+      text={t("states.errorText")}
+      retryLabel={t("states.retry")}
+      onRetry={() => active.refetch()}
+      otherLabel={t("states.downloads")}
+      onOther={() => setMode("mine")}
+    />
+  ) : mode === "mine" ? (
+    <EmptyState title={t("states.emptyTitle")} text={t("states.emptyText")} actionLabel={t("states.emptyAction")} onAction={() => setMode("catalog")} />
+  ) : null;
 
   return (
     <Screen>
       <ItemGrid
         items={active.items}
         header={header}
-        hasMore={!!active.hasNextPage}
-        loadingMore={active.isFetchingNextPage}
-        onLoadMore={() => active.fetchNextPage()}
+        empty={state}
+        onLoadMore={() => active.hasNextPage && !active.isFetchingNextPage && active.fetchNextPage()}
       />
     </Screen>
   );
 }
-
-function CategoryPill({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={[styles.pill, selected && styles.pillOn]}
-    >
-      <Text style={[styles.pillText, selected && { color: colors.accentHigh }]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  header: { gap: spacing.md + 2, marginBottom: spacing.sm },
-  categoryBlock: { gap: spacing.sm },
-  chips: { gap: spacing.sm - 2 },
-  link: { alignSelf: "flex-end", minHeight: 36, justifyContent: "center" },
-  pill: {
-    minHeight: 40,
-    paddingHorizontal: spacing.md,
-    justifyContent: "center",
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-  },
-  pillOn: { borderColor: colors.accent, backgroundColor: colors.accentSurface },
-  pillText: {
-    fontFamily: fonts.uiMedium,
-    fontSize: fontSizes.caption,
-    color: colors.textMuted,
-  },
-});

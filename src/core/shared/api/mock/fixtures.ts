@@ -1,4 +1,5 @@
 export const configFixture: AppConfig = {
+  vocabularyByLevel: { A1: 500, A2: 1400, B1: 2700, B2: 4500 },
   minAppVersion: "1.0.0",
   knownAfterEncounters: 5,
   quotas: {
@@ -65,7 +66,7 @@ export function buildProfile(
   return {
     id: "mock-user-1",
     isAnonymous: true,
-    displayName: null,
+    displayName: "Ömer",
     level: "A2",
     levelsByLanguage: { en: "A2" },
     nativeLanguage: selection.nativeLanguage,
@@ -102,5 +103,6 @@ export function buildMe(profile: UserProfile): MeResponse {
       resetAt: now,
     },
     linkedProviders: [],
+    stats: { booksFinished: 3, knownWords: 412, learningWords: 38, newWordsThisWeek: 24, readingMinutes: 186, lastBookKnownRatio: 0.96 },
   };
 }

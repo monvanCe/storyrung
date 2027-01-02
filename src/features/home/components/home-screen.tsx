@@ -1,140 +1,113 @@
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "@/core/localization";
+import { getMe } from "@/core/shared/api";
 import { useLevel } from "@/core/shared/session";
-import {
-  colors,
-  fonts,
-  fontSizes,
-  radii,
-  sizes,
-  spacing,
-} from "@/core/shared/theme";
+import { backgrounds, colors, fonts } from "@/core/shared/theme";
 import { DynamicSvg, Screen, Text } from "@/core/shared/ui";
 import { CategoryChip, useCategories } from "@/shared/categories";
 import { useOpenItem } from "@/shared/chapter-download";
 import { useLadderFilled } from "@/shared/ladder";
-import { LevelSuggestionStrip, useLevelStatus } from "@/shared/level-status";
-import { itemParts, StoryCard, useLocalProgress } from "@/shared/story-cover";
+import { useLevelStatus } from "@/shared/level-status";
+import { itemParts, useLocalProgress } from "@/shared/story-cover";
 import { useRecommendations } from "../hooks/use-recommendations";
 import { ContinueCard } from "./continue-card";
+import { DailyCard } from "./daily-card";
+import { ForYouCard } from "./for-you-card";
 import { LadderCard } from "./ladder-card";
+import { SuggestionStrip } from "./suggestion-strip";
 
-const PROFILE_ICON = [
-  "M12 12a4 4 0 100-8 4 4 0 000 8z",
-  "M4 21c0-4 3.5-6 8-6s8 2 8 6",
-];
+const LADDER_LOGO = ["M4 1v24M18 1v24M4 6h14M4 13h14M4 20h14"];
 
+function SectionHeading({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.headingRow}>
+      <Text style={styles.heading}>{title}</Text>
+      {onSeeAll && (
+        <Pressable accessibilityRole="button" onPress={onSeeAll} style={styles.link}>
+          <Text style={styles.linkText}>{t("library.seeAll")}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+// Ana ekran (Kütüphane sekmesi): merdiven, devam et, günün bölümü, kategoriler, senin için.
 export function HomeScreen() {
   const { t } = useTranslation();
   const level = useLevel();
+  const me = useQuery({ queryKey: ["me"], queryFn: getMe });
   const recommendations = useRecommendations();
   const categories = useCategories();
   const levelStatus = useLevelStatus();
-  const filled = Math.max(
-    useLadderFilled(),
-    Math.min(5, levelStatus.data?.booksEquivalent ?? 0),
-  );
+  const filled = Math.max(useLadderFilled(), Math.min(5, levelStatus.data?.booksEquivalent ?? 0));
   const progress = useLocalProgress();
   const { open, errorCode } = useOpenItem();
 
   const items = recommendations.data ?? [];
   const continuing = items.find((entry) => entry.reason === "continue");
   const daily = items.find((entry) => entry.reason === "daily_chapter");
-  const forYou = items.filter(
-    (entry) => entry.reason !== "continue" && entry.reason !== "daily_chapter",
-  );
+  const forYou = items.filter((entry) => entry.reason !== "continue" && entry.reason !== "daily_chapter");
   const finished = (item: LibraryItem) => progress.get(itemParts(item).id) ?? 0;
+  const name = me.data?.profile.displayName?.trim();
+  const nextLevel = levelStatus.data?.targetLevel && levelStatus.data.suggestion === "up" ? levelStatus.data.targetLevel : null;
+  const ladderNext: CefrLevel | null = nextLevel ?? (({ A1: "A2", A2: "B1", B1: "B2", B2: null }) as Record<CefrLevel, CefrLevel | null>)[level];
 
   return (
-    <Screen>
+    <Screen background={backgrounds.main}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.brand}>Storyrung</Text>
+          <View style={styles.brand}>
+            <DynamicSvg paths={LADDER_LOGO} size={26} viewBox="0 0 22 26" color={colors.accent} />
+            <Text style={styles.brandText}>Storyrung</Text>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("home.profile")}
             onPress={() => router.navigate("/profile")}
             style={styles.profile}
           >
-            <DynamicSvg paths={PROFILE_ICON} size={20} />
+            <Text style={styles.initial}>{(name ?? "").charAt(0).toLocaleUpperCase() || t("home.profileInitial").charAt(0)}</Text>
           </Pressable>
         </View>
-        <Text color="textMuted">{t("home.greeting")}</Text>
+        <Text style={styles.greeting}>{name ? t("home.greeting", { name }) : t("home.greetingNoName")}</Text>
 
-        <LadderCard level={level} filled={filled} />
-        <LevelSuggestionStrip status={levelStatus.data} />
+        <LadderCard level={level} filled={filled} next={ladderNext} />
+        <SuggestionStrip status={levelStatus.data} />
 
-        <Text variant="label" color="textMuted" style={styles.section}>
-          {t("home.continue")}
-        </Text>
+        <SectionHeading title={t("home.continue")} />
         {continuing ? (
           <ContinueCard
             item={continuing.item}
+            chapterId={continuing.chapterId}
             finishedChapters={finished(continuing.item)}
             onPress={() => open(continuing.item, continuing.chapterId)}
           />
         ) : (
-          <Text color="textMuted">{t("home.emptyContinue")}</Text>
+          <Text style={styles.empty}>{t("home.emptyContinue")}</Text>
         )}
 
-        {daily && (
-          <>
-            <Text variant="label" color="textMuted" style={styles.section}>
-              {t("home.daily")}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => open(daily.item, daily.chapterId)}
-              style={styles.daily}
-            >
-              <View style={styles.dot} />
-              <View style={styles.dailyText}>
-                <Text variant="title">{itemParts(daily.item).title}</Text>
-                <Text variant="caption" color="textMuted">
-                  {t("home.dailySub")}
-                </Text>
-              </View>
-            </Pressable>
-          </>
+        {daily?.chapterId && (
+          <View style={styles.dailyWrap}>
+            <DailyCard item={daily.item} chapterId={daily.chapterId} onPress={() => open(daily.item, daily.chapterId)} />
+          </View>
         )}
 
-        <View style={styles.sectionRow}>
-          <Text variant="label" color="textMuted">
-            {t("home.categories")}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.navigate("/library")}
-            style={styles.link}
-          >
-            <Text variant="caption" color="accent">
-              {t("library.seeAll")}
-            </Text>
-          </Pressable>
-        </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-        >
+        <SectionHeading title={t("home.categories")} onSeeAll={() => router.navigate("/library")} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {categories.data?.map((category) => (
-            <CategoryChip
-              key={category.id}
-              category={category}
-              onPress={() => router.push(`/category/${category.id}`)}
-            />
+            <CategoryChip key={category.id} category={category} onPress={() => router.push(`/category/${category.id}`)} />
           ))}
         </ScrollView>
 
         {forYou.length > 0 && (
           <>
-            <Text variant="label" color="textMuted" style={styles.section}>
-              {t("home.forYou")}
-            </Text>
+            <SectionHeading title={t("home.forYou")} onSeeAll={() => router.navigate("/library")} />
             <View style={styles.grid}>
               {forYou.slice(0, 2).map((entry) => (
-                <StoryCard
+                <ForYouCard
                   key={itemParts(entry.item).id}
                   item={entry.item}
                   finishedChapters={finished(entry.item)}
@@ -144,59 +117,35 @@ export function HomeScreen() {
             </View>
           </>
         )}
-        {errorCode && <Text color="textMuted">{t(`error.${errorCode}`)}</Text>}
+        {errorCode && <Text style={styles.empty}>{t(`error.${errorCode}`)}</Text>}
       </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.md + 2 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  brand: { fontFamily: fonts.display, fontSize: fontSizes.heading },
+  content: { paddingBottom: 24 },
+  header: { paddingTop: 28, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandText: { fontFamily: fonts.display, fontSize: 22, letterSpacing: 0.2 },
   profile: {
-    width: sizes.touchTarget,
-    height: sizes.touchTarget,
-    borderRadius: radii.pill,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.segment,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.shelf,
   },
-  section: { marginTop: spacing.md },
-  sectionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: spacing.md,
-  },
-  link: {
-    minHeight: 36,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
-  },
-  chips: { gap: spacing.sm },
-  daily: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md + 2,
-    padding: spacing.lg,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.accent,
-  },
-  dailyText: { flex: 1, gap: 2 },
-  grid: { flexDirection: "row", gap: spacing.md },
+  initial: { fontFamily: fonts.uiSemiBold, fontSize: 15 },
+  greeting: { marginTop: 18, marginHorizontal: 24, fontSize: 14, color: colors.textMuted },
+  headingRow: { marginTop: 22, marginBottom: 10, marginHorizontal: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  heading: { fontFamily: fonts.uiSemiBold, fontSize: 13, letterSpacing: 1.4, textTransform: "uppercase", color: colors.textMuted },
+  link: { minHeight: 36, justifyContent: "center" },
+  linkText: { fontSize: 13, color: colors.accent },
+  empty: { marginHorizontal: 24, fontSize: 14, color: colors.textMuted },
+  dailyWrap: { marginTop: 10 },
+  chips: { paddingHorizontal: 16, gap: 8 },
+  grid: { marginHorizontal: 16, flexDirection: "row", gap: 12 },
 });

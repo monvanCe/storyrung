@@ -22,3 +22,8 @@ export async function saveStoryJson(id: string, json: string): Promise<void> {
 export async function saveSeriesJson(id: string, json: string): Promise<void> {
   seriesJson.set(id, json);
 }
+
+export async function setChapterPinned(id: string, pinned: boolean): Promise<void> {
+  const record = chapterRecords.get(id);
+  if (record) chapterRecords.set(id, { ...record, pinned });
+}

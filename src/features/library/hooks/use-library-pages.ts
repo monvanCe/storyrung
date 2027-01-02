@@ -16,10 +16,10 @@ export function useMyLibrary(filter: MyLibraryFilter) {
   return { ...query, items: flatten(query.data?.pages) };
 }
 
-export function useCatalog(categoryId: string | null) {
+export function useCatalog(categoryId: string | null, level: CefrLevel, kind: CatalogKind) {
   const query = useInfiniteQuery({
-    queryKey: ["library", categoryId],
-    queryFn: ({ pageParam }) => getLibrary(categoryId, pageParam),
+    queryKey: ["library", categoryId, level, kind],
+    queryFn: ({ pageParam }) => getLibrary({ categoryId, level, kind }, pageParam),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
   });
