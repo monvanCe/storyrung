@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
-import { recordMark, recordTap, useUserWords } from "@/shared/word-progress";
+import { useTranslation } from "@/core/localization";
+import { DEFAULT_ENCOUNTER_RULES, recordMark, recordTap, useUserWords } from "@/shared/word-progress";
 import { buildMeaningCard } from "@/shared/word-card";
+import { useWordKind } from "./use-word-kind";
 
 interface Selection {
   segment: TextSegment;
@@ -9,6 +11,7 @@ interface Selection {
 
 // Dokunma, kart modeli ve "Biliyorum / Öğreniyorum" akışı. Her şey önce yerelde güncellenir.
 export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
+  const { t } = useTranslation();
   const { words, put } = useUserWords(language);
   const [selection, setSelection] = useState<Selection | null>(null);
 
@@ -52,6 +55,7 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
     [language, put, selection],
   );
 
+  const kind = useWordKind(selection?.segment.unit?.unitId ?? null);
   const card = useMemo<MeaningCardModel | null>(() => {
     if (!selection?.segment.unit || !selection.segment.glossId) return null;
     const gloss = lookups.glosses.get(selection.segment.glossId);
@@ -61,10 +65,17 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
       unit: selection.segment.unit,
       headword: selection.segment.text,
       gloss,
+      glossLanguage: chapter?.glossLanguage ?? "tr",
+      kind,
       sentence: sentence.text,
       word: selection.word,
+      isNewInChapter: selection.segment.isNewInChapter,
+      nextChapterIndex:
+        chapter?.recurrenceHints.find((hint) => hint.unitId === selection.segment.unit?.unitId)?.nextChapterIndex ?? null,
+      knownAfter: DEFAULT_ENCOUNTER_RULES.knownAfter,
+      t: (key, values) => t(key as never, values),
     });
-  }, [selection, lookups]);
+  }, [selection, lookups, kind, chapter, t]);
 
   return {
     words,

@@ -1,6 +1,7 @@
 import { mockState } from "./controls";
 import {
   buildCatalogChapter,
+  buildCatalogEasier,
   getCatalogStoryDetail,
   getCategoryDetail,
   getFirstStory,
@@ -226,13 +227,13 @@ function routeContent(
 
   const easierFor = path.match(/^\/chapters\/([^/]+)\/easier$/)?.[1];
   if (easierFor) {
-    const easier = buildEasierChapter(easierFor, "tr");
+    const easier = buildEasierChapter(easierFor, "tr") ?? buildCatalogEasier(easierFor, "tr");
     return easier ? json(200, easier) : error(404, "NOT_FOUND");
   }
 
   const chapterId = path.match(/^\/chapters\/([^/]+)$/)?.[1];
   const easierChapter = chapterId?.endsWith("-easier")
-    ? buildEasierChapter(chapterId.slice(0, -7), "tr")
+    ? (buildEasierChapter(chapterId.slice(0, -7), "tr") ?? buildCatalogEasier(chapterId.slice(0, -7), "tr"))
     : null;
   if (easierChapter) {
     return json(200, easierChapter, { ETag: `"${chapterId}-v1-tr"` });

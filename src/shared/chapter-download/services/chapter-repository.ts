@@ -10,6 +10,7 @@ import { getChapter, getStory } from "./chapter-api";
 async function download(
   chapterId: string,
   etag?: string,
+  pinned = false,
 ): Promise<Chapter | null> {
   const response = await getChapter(chapterId, etag);
   if (response.status === 304 || !response.data) return null;
@@ -22,7 +23,7 @@ async function download(
     json,
     downloadedAt: new Date().toISOString(),
     sizeBytes: json.length,
-    pinned: false,
+    pinned,
     glossLanguage: chapter.glossLanguage,
     language: chapter.language,
     etag: response.etag,
@@ -34,7 +35,7 @@ async function download(
 export async function loadChapter(chapterId: string): Promise<Chapter> {
   const record = await getChapterRecord(chapterId);
   if (record) {
-    download(chapterId, record.etag ?? undefined).catch(() => undefined);
+    download(chapterId, record.etag ?? undefined, record.pinned).catch(() => undefined);
     return JSON.parse(record.json) as Chapter;
   }
   const chapter = await download(chapterId);
@@ -59,4 +60,8 @@ export async function loadStory(storyId: string): Promise<StoryDetail> {
     }
     throw error;
   }
+}
+
+export async function isChapterPinned(chapterId: string): Promise<boolean> {
+  return (await getChapterRecord(chapterId))?.pinned ?? false;
 }

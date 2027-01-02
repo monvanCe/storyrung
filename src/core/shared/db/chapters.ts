@@ -25,3 +25,8 @@ export async function saveSeriesJson(id: string, json: string): Promise<void> {
   const row = { id, json, updatedAt: new Date().toISOString() };
   await db.insert(series).values(row).onConflictDoUpdate({ target: series.id, set: row });
 }
+
+// "Çevrimdışı sakla": kayıt yerelde varsa sabitlenir ya da bırakılır.
+export async function setChapterPinned(id: string, pinned: boolean): Promise<void> {
+  await db.update(chapters).set({ pinned }).where(eq(chapters.id, id));
+}

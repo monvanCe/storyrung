@@ -5,14 +5,20 @@ interface Gradient {
   locations: readonly [number, number, ...number[]];
 }
 
-export type LampLevel = 0 | 0.5 | 1;
-
-// Okuma ekranındaki "Lamba ışığı": kapalı, hafif, sıcak.
-export const lampGradients: Record<LampLevel, Gradient> = {
-  0: { colors: [colors.lampOff, colors.lampOff], locations: [0, 1] },
-  0.5: { colors: [colors.lampSoft, colors.background], locations: [0, 0.7] },
-  1: { colors: [colors.lampWarm, colors.lampBase, colors.background], locations: [0, 0.45, 0.8] },
-};
+// Okuma ekranındaki "Lamba ışığı" (0–100): 20'nin altı kapalı (düz), 20–59 hafif, 60 ve üstü sıcak.
+export function lampBackground(lamp: number): { background: string | undefined; backgroundColor: string } {
+  if (lamp < 20) return { background: undefined, backgroundColor: colors.lampOff };
+  if (lamp < 60) {
+    return {
+      background: `radial-gradient(90% 50% at 50% 0%, ${colors.lampSoft} 0%, ${colors.background} 70%)`,
+      backgroundColor: colors.background,
+    };
+  }
+  return {
+    background: `radial-gradient(90% 55% at 50% 0%, ${colors.lampWarm} 0%, ${colors.lampBase} 45%, ${colors.background} 80%)`,
+    backgroundColor: colors.background,
+  };
+}
 
 export const defaultGradient: Gradient = {
   colors: [colors.backgroundGlow, colors.background],

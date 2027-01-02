@@ -102,6 +102,7 @@ export function buildChapter(params: {
   questions?: ChapterQuestion[];
   variant?: "standard" | "easier";
   parentChapterId?: string;
+  recurrenceHints?: RecurrenceHint[];
   declaredWordCount?: number; // metni kısa mock bölümlerde sunucunun bildirdiği kelime sayısı
 }): Chapter {
   const glosses = new Map<string, Gloss>();
@@ -135,7 +136,7 @@ export function buildChapter(params: {
     glosses: [...glosses.values()],
     questions: params.questions ?? [],
     newUnitIds: params.newUnitIds,
-    recurrenceHints: [],
+    recurrenceHints: params.recurrenceHints ?? [],
     recurringUnitIds: [],
     publishedAt: "2026-12-01T08:00:00.000Z",
     contentVersion: 1,

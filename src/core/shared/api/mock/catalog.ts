@@ -281,8 +281,16 @@ export function buildCatalogChapter(
     dictionary,
     newUnitIds: ["u-flickered", "u-shore"],
     glossLanguage,
+    recurrenceHints: [{ unitId: "u-shore", nextChapterId: `${ownerId}-ch${Number(number) + 1}`, nextChapterIndex: Number(number) + 1 }],
     declaredWordCount: CHAPTER_WORDS,
   });
+}
+
+// Kolay sürüm: aynı örnek metin, kolay değişken olarak döner (gerçek sunucu sadeleştirilmiş metin üretir).
+export function buildCatalogEasier(chapterId: string, glossLanguage: LanguageCode): Chapter | null {
+  const standard = buildCatalogChapter(chapterId, glossLanguage);
+  if (!standard) return null;
+  return { ...standard, id: `${chapterId}-easier`, variant: "easier", parentChapterId: chapterId };
 }
 
 export function getLevelStatus(): LevelStatus {
