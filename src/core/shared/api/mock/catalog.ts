@@ -13,7 +13,7 @@ import { buildKeyChapter, FIRST_STORY_ID } from "./onboarding";
 
 const text = (tr: string, en: string): LocalizedText => ({ tr, en });
 
-export const categories: Category[] = [
+const baseCategories: Omit<Category, "storyCount" | "seriesCount" | "notifyRequested">[] = [
   {
     id: "cat-mystery",
     slug: "mystery",
@@ -197,8 +197,22 @@ const itemCategories = (item: LibraryItem) =>
   (item.story ?? item.series)!.categoryIds;
 const itemGenre = (item: LibraryItem) => (item.story ?? item.series)!.genre;
 
+function currentCategories(): Category[] {
+  return baseCategories.map((category) => {
+    const inCategory = items.filter((item) => itemCategories(item).includes(category.id));
+    const seriesCount = inCategory.filter((item) => item.series).length;
+    return {
+      ...category,
+      itemCount: inCategory.length,
+      storyCount: inCategory.length - seriesCount,
+      seriesCount,
+      notifyRequested: mockState.notifyCategories.has(category.id),
+    };
+  });
+}
+
 export function listCategories(): Category[] {
-  return categories;
+  return currentCategories();
 }
 
 export function listLibrary(query: URLSearchParams): Page<LibraryItem> {
@@ -236,7 +250,7 @@ export function listMyLibrary(filter: string): Page<LibraryItem> {
 }
 
 export function getCategoryDetail(id: string): CategoryDetail | null {
-  const category = categories.find((item) => item.id === id);
+  const category = currentCategories().find((item) => item.id === id);
   if (!category) return null;
   const inCategory = items.filter((item) => itemCategories(item).includes(id));
   return {

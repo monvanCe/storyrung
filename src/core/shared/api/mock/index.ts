@@ -12,7 +12,8 @@ import {
   listMyLibrary,
   setFollowing,
 } from "./catalog";
-import { placementItems, submitPlacement } from "./onboarding";
+import { getWordDetail } from "./words";
+import { placementSentences, submitPlacement } from "./onboarding";
 import {
   buildEasierChapter,
   buildLongChapter,
@@ -180,8 +181,13 @@ function routeContent(
     return json(200, { items: getRecommendations() });
   if (path === "/level/status") return json(200, getLevelStatus());
   if (path === "/onboarding/placement")
-    return json(200, { items: placementItems() });
+    return json(200, { sentences: placementSentences() });
   if (path === "/onboarding/first-story") return json(200, getFirstStory());
+  const wordId = path.match(/^\/words\/([^/]+)$/)?.[1];
+  if (wordId) {
+    const detail = getWordDetail(wordId);
+    return detail ? json(200, detail) : error(404, "NOT_FOUND");
+  }
   const categoryId = path.match(/^\/categories\/([^/]+)$/)?.[1];
   if (categoryId) {
     const detail = getCategoryDetail(categoryId);

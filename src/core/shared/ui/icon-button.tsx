@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, type PressableProps } from "react-native";
-import { colors, radii, sizes } from "../theme";
+import { sizes } from "../theme";
 
 interface Props extends Omit<PressableProps, "children"> {
   accessibilityLabel: string;
@@ -27,10 +27,6 @@ const styles = StyleSheet.create({
   base: {
     width: sizes.touchTarget,
     height: sizes.touchTarget,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },

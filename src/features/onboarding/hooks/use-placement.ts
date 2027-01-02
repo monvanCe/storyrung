@@ -6,18 +6,16 @@ import { ApiException, getMe } from "@/core/shared/api";
 import { setMeta } from "@/core/shared/db";
 import { useSession } from "@/core/shared/session";
 import { useToast } from "@/core/shared/ui";
-import { PLACEMENT_LINES } from "../consts/onboarding";
 import { saveKnownLevels } from "../services/known-levels";
 import { getFirstStory, getPlacement, submitPlacement } from "../services/placement-api";
 import { guessLevel } from "../utils/level-guess";
-import { splitLines } from "../utils/placement-lines";
 
 // Seviye belirleme: satır satır ilerler, dokunulan kelimeleri toplar, sonucu profile yazdırıp ilk hikayeyi açar.
 export function usePlacement() {
   const { setMe, setOnboardingDone } = useSession();
   const toast = useToast();
   const query = useQuery({ queryKey: ["placement"], queryFn: getPlacement, staleTime: Infinity });
-  const lines = useMemo(() => splitLines(query.data ?? [], PLACEMENT_LINES), [query.data]);
+  const sentences = useMemo(() => query.data ?? [], [query.data]);
   const [lineIndex, setLineIndex] = useState(0);
   const [tapped, setTapped] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -34,7 +32,7 @@ export function usePlacement() {
     async (selfSelectedLevel: CefrLevel | null) => {
       setBusy(true);
       try {
-        const items = query.data ?? [];
+        const items = sentences.flatMap((sentence) => sentence.items);
         await submitPlacement({
           shownLemmaIds: selfSelectedLevel ? [] : items.map((item) => item.lemmaId),
           tappedLemmaIds: selfSelectedLevel ? [] : [...tapped],
@@ -45,33 +43,30 @@ export function usePlacement() {
         await saveKnownLevels(me.profile.levelsByLanguage);
         setMe(me);
         setOnboardingDone(true);
-        router.replace({
-          pathname: "/read/[chapterId]",
-          params: { chapterId: first.chapterId, first: "1" },
-        });
+        router.replace({ pathname: "/first-story", params: { chapterId: first.chapterId } });
       } catch (error) {
         toast(tError(error instanceof ApiException ? error.code : "NETWORK"));
         setBusy(false);
       }
     },
-    [query.data, tapped, setMe, setOnboardingDone, toast],
+    [sentences, tapped, setMe, setOnboardingDone, toast],
   );
 
   const guess = useMemo(
-    () => guessLevel(lines.slice(0, lineIndex + 1).flat(), tapped),
-    [lines, lineIndex, tapped],
+    () => guessLevel(sentences.slice(0, lineIndex + 1), tapped),
+    [sentences, lineIndex, tapped],
   );
 
   const next = useCallback(() => {
-    if (lineIndex < lines.length - 1) setLineIndex(lineIndex + 1);
+    if (lineIndex < sentences.length - 1) setLineIndex(lineIndex + 1);
     else finish(null);
-  }, [lineIndex, lines.length, finish]);
+  }, [lineIndex, sentences.length, finish]);
 
   return {
     loading: query.isLoading,
     failed: query.isError,
     retry: query.refetch,
-    lines,
+    sentences,
     lineIndex,
     tapped,
     guess,

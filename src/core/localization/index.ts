@@ -45,6 +45,13 @@ export function t(key: TranslationKey, params?: Record<string, string | number>)
   );
 }
 
+// Belirli bir dilde çeviri (dil satırlarının alt yazısı satırın kendi dilindedir); sözlükte yoksa arayüz dilinde.
+export function tIn(language: string, key: TranslationKey, params?: Record<string, string | number>): string {
+  const text = (dictionaries[language] ?? dictionaries[current])[key] ?? key;
+  if (!params) return text;
+  return Object.entries(params).reduce((result, [name, value]) => result.replaceAll(`{${name}}`, String(value)), text);
+}
+
 export function tError(code: ApiErrorCode): string {
   return t(`error.${code}`);
 }

@@ -9,6 +9,7 @@ import {
 } from "@expo-google-fonts/inter";
 import {
   Literata_400Regular,
+  Literata_500Medium,
   Literata_400Regular_Italic,
 } from "@expo-google-fonts/literata";
 import Constants from "expo-constants";
@@ -53,6 +54,7 @@ export function useBootstrap(): {
     Fraunces_500Medium,
     Fraunces_600SemiBold,
     Literata_400Regular,
+    Literata_500Medium,
     Literata_400Regular_Italic,
     Inter_400Regular,
     Inter_500Medium,
