@@ -46,7 +46,7 @@ export function ForYouCard({ item, finishedChapters, onPress }: Props) {
       <Text style={styles.title}>{part.title}</Text>
       <Text style={styles.meta}>{meta}</Text>
       <View style={styles.chip}>
-        <Text style={styles.chipText}>{t("home.knownShort", { percent: Math.round(item.knownRatio * 100) })}</Text>
+        <Text style={styles.chipText}>{t("card.knownShort", { percent: Math.round(item.knownRatio * 100) })}</Text>
       </View>
     </Pressable>
   );

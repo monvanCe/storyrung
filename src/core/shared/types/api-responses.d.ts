@@ -111,6 +111,7 @@ interface StorySummary {
   source: "ai" | "public_domain_adapted";
   chapterCount: number;
   coverSeed: string;
+  readingMinutes?: number;               // tek bölümlük hikayenin tahmini okuma süresi (dk)
 }
 
 interface SeriesSummary {

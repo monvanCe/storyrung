@@ -7,3 +7,8 @@ export const backgrounds = {
   readerFirstStory: `radial-gradient(90% 45% at 50% 0%, ${colors.readerGlow} 0%, ${colors.background} 70%)`,
   bookDoneFirstRung: `radial-gradient(80% 50% at 50% 38%, ${colors.bookDoneGlow} 0%, ${colors.notice} 55%, ${colors.nav} 100%)`,
 } as const;
+
+export const screenBackgrounds = {
+  categoryCard: "radial-gradient(90% 120% at 85% 0%, #2E3552, #141D33 70%)",
+  seriesHero: "radial-gradient(70% 80% at 50% 30%, #2E3552 0%, #141D33 60%, #0E1526 100%)",
+} as const;

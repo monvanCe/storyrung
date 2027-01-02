@@ -3,7 +3,7 @@ import { join } from "path";
 
 const routes = [
   "(tabs)/index", "welcome", "language", "onboarding", "(tabs)/profile", "settings", "feedback", "paywall",
-  "library", "category/[id]", "new-story", "writing/[jobId]", "series/[id]", "read/[chapterId]",
+  "library", "category/[id]", "new-story", "writing/[jobId]", "series/[id]", "story/[id]", "read/[chapterId]",
   "read/[chapterId]/settings", "chapter-end/[chapterId]", "book-done/[storyId]", "(tabs)/words",
   "word/[lemmaId]", "(tabs)/ladder", "level/down",
 ];

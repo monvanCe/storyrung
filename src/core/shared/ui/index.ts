@@ -11,3 +11,4 @@ export { ToastProvider, useToast } from "./toast";
 export { TabBar } from "./tab-bar";
 export { useAnimation, cubicBezier, type CssAnimation } from "./motion";
 export { Toggle } from "./toggle";
+export { Choice } from "./choice";

@@ -1,81 +1,60 @@
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useTranslation } from "@/core/localization";
-import { colors, fonts, fontSizes, spacing } from "@/core/shared/theme";
-import { Text } from "@/core/shared/ui";
-
-type State = "read" | "next" | "waiting" | "later";
+import { colors, fonts } from "@/core/shared/theme";
+import { Text, useAnimation } from "@/core/shared/ui";
 
 interface Props {
   chapter: ChapterSummary;
-  state: State;
+  state: ChapterState;
+  percent: number | null;
+  index: number;
   onPress: () => void;
 }
 
-export function ChapterRow({ chapter, state, onPress }: Props) {
+const palette = {
+  done: { dot: colors.accentSurface, dotText: colors.accent, title: colors.chipText, status: colors.textMuted },
+  now: { dot: colors.accent, dotText: colors.onAccent, title: colors.accentHigh, status: colors.accent },
+  next: { dot: colors.chip, dotText: colors.text, title: colors.text, status: colors.textMuted },
+  later: { dot: colors.guess, dotText: colors.textDim, title: colors.textDim, status: colors.textDim },
+};
+
+// Bölüm satırı: numara, başlık ve durum; rowIn .4s ease-out, satır başına .06s gecikme (soldan 12 px).
+export function ChapterRow({ chapter, state, percent, index, onPress }: Props) {
   const { t } = useTranslation();
-  const label = {
-    read: t("series.read"),
+  const enter = useAnimation({
+    keyframes: { from: { opacity: 0, transform: [{ translateX: -12 }] } },
+    duration: 0.4,
+    timing: "ease-out",
+    delay: index * 0.06,
+    fill: "both",
+  });
+  const colorsOf = palette[state];
+  const status = {
+    done: t("series.read"),
+    now: percent === null ? t("series.next") : t("series.percent", { percent }),
     next: t("series.next"),
-    waiting: t("series.notWritten"),
-    later: "",
+    later: t("series.notWritten"),
   }[state];
-  const muted = state === "waiting";
   return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={!chapter.isPublished}
-      onPress={onPress}
-      style={styles.row}
-    >
-      <View
-        style={[
-          styles.dot,
-          state === "read" && styles.dotRead,
-          state === "next" && styles.dotNext,
-        ]}
-      >
-        <Text
-          style={[
-            styles.dotText,
-            { color: state === "next" ? colors.onAccent : colors.text },
-          ]}
-        >
-          {chapter.index}
+    <Animated.View style={enter}>
+      <Pressable accessibilityRole="button" disabled={!chapter.isPublished} onPress={onPress} style={styles.row}>
+        <View style={[styles.dot, { backgroundColor: colorsOf.dot }]}>
+          <Text style={[styles.dotText, { color: colorsOf.dotText }]}>{chapter.index}</Text>
+        </View>
+        <Text style={[styles.title, { color: colorsOf.title }]}>
+          {chapter.isPublished ? chapter.title : t("series.chapterTitle", { index: chapter.index })}
         </Text>
-      </View>
-      <Text
-        variant="title"
-        style={[styles.title, muted && { color: colors.textSubtle }]}
-      >
-        {chapter.title}
-      </Text>
-      <Text variant="caption" color={state === "next" ? "accent" : "textMuted"}>
-        {label}
-      </Text>
-    </Pressable>
+        <Text style={[styles.status, { color: colorsOf.status }]}>{status}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    minHeight: 50,
-    paddingHorizontal: spacing.md + 2,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.navBorder,
-  },
-  dot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.chip,
-  },
-  dotRead: { backgroundColor: colors.accentSurface },
-  dotNext: { backgroundColor: colors.accent },
-  dotText: { fontFamily: fonts.uiSemiBold, fontSize: fontSizes.caption },
-  title: { flex: 1, fontSize: fontSizes.body },
+  row: { minHeight: 50, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: colors.navBorder },
+  dot: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  dotText: { fontFamily: fonts.uiSemiBold, fontSize: 12 },
+  title: { flex: 1, fontFamily: fonts.reading, fontSize: 15 },
+  status: { fontSize: 12 },
 });

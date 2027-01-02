@@ -4,7 +4,7 @@ import { ApiException } from "@/core/shared/api";
 import { getBookProgress } from "@/core/shared/db";
 import { loadStory } from "../services/chapter-repository";
 
-// Kütüphane kartına dokununca: seri ise seri sayfası, hikaye ise bölüm listesini alıp sıradaki bölümü açar.
+// Kütüphane kartına dokununca: seri ve çok bölümlü hikaye detay ekranını, tek bölümlük hikaye doğrudan okuyucuyu açar.
 export function useOpenItem() {
   const [errorCode, setErrorCode] = useState<ApiErrorCode | null>(null);
 
@@ -16,6 +16,10 @@ export function useOpenItem() {
         return;
       }
       if (!item.story) return;
+      if (!chapterId && item.story.chapterCount > 1) {
+        router.push(`/story/${item.story.id}`);
+        return;
+      }
       if (chapterId) {
         router.push(`/read/${chapterId}`);
         return;

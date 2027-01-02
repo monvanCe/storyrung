@@ -171,6 +171,26 @@ function routeContent(
     const result = setFollowing(followId, method === "POST");
     return result ? json(200, result) : error(404, "NOT_FOUND");
   }
+  const seriesPatch = path.match(/^\/series\/([^/]+)$/)?.[1];
+  if (seriesPatch && method === "PATCH") {
+    const status = (body as Partial<UpdateSeriesRequest> | null)?.status;
+    const found = getSeriesDetail(seriesPatch);
+    if (!found || !status) return error(found ? 400 : 404, found ? "VALIDATION" : "NOT_FOUND");
+    return json(200, { ...found.series, status });
+  }
+  const nextFor = path.match(/^\/series\/([^/]+)\/next$/)?.[1];
+  if (nextFor && method === "POST") {
+    return getSeriesDetail(nextFor) ? json(202, { jobId: `mock-job-next-${nextFor}` }) : error(404, "NOT_FOUND");
+  }
+  const storyDelete = path.match(/^\/stories\/([^/]+)$/)?.[1];
+  if (storyDelete && method === "DELETE") return new Response(null, { status: 204 });
+  const notifyId = path.match(/^\/categories\/([^/]+)\/notify$/)?.[1];
+  if (notifyId && (method === "POST" || method === "DELETE")) {
+    if (!listCategories().some((category) => category.id === notifyId)) return error(404, "NOT_FOUND");
+    if (method === "POST") mockState.notifyCategories.add(notifyId);
+    else mockState.notifyCategories.delete(notifyId);
+    return json(200, { notifyRequested: method === "POST" });
+  }
   if (method !== "GET") return error(404, "NOT_FOUND");
 
   if (path === "/categories") return json(200, { items: listCategories() });
