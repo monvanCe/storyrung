@@ -48,6 +48,12 @@ export async function loadChapter(chapterId: string): Promise<Chapter> {
   return chapter;
 }
 
+// Önceden indirme: yerelde yoksa indirir (pinlemez); varsa dokunmaz.
+export async function ensureChapter(chapterId: string): Promise<void> {
+  if (await getChapterRecord(chapterId)) return;
+  await download(chapterId);
+}
+
 export async function loadStory(storyId: string): Promise<StoryDetail> {
   try {
     const detail = await getStory(storyId);

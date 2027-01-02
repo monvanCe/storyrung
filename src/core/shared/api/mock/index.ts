@@ -13,6 +13,7 @@ import {
   listMyLibrary,
   setFollowing,
 } from "./catalog";
+import { getSyncChanges, postSyncEvents } from "./sync";
 import { getWordDetail, listMyWords } from "./words";
 import { changeLevel, createQuiz, submitQuiz } from "./level";
 import { placementSentences, submitPlacement } from "./onboarding";
@@ -168,6 +169,15 @@ function routeContent(
     const result = submitPlacement(body as Partial<PlacementRequest> | null);
     return result ? json(200, result) : error(400, "VALIDATION");
   }
+  if (method === "POST" && path === "/sync/events") {
+    const ack = postSyncEvents(body as Partial<SyncEventsRequest> | null);
+    if (ack === "TOO_LARGE") return error(413, "VALIDATION");
+    return ack === "VALIDATION" ? error(400, "VALIDATION") : json(200, ack);
+  }
+  if (method === "GET" && path === "/sync/changes") {
+    const changes = getSyncChanges(query.get("since"));
+    return changes === "VALIDATION" ? error(400, "VALIDATION") : json(200, changes);
+  }
   if (method === "POST" && path === "/level/quiz") {
     const target = (body as Partial<QuizRequest> | null)?.targetLevel;
     return target ? json(201, createQuiz(target)) : error(400, "VALIDATION");
@@ -286,6 +296,8 @@ export async function mockFetch(
   url: string,
   init: RequestInit,
 ): Promise<Response> {
+  // Web'de tarayıcı çevrimdışıyken (uçak modu) ağ isteği gerçek sunucudaki gibi düşer.
+  if (globalThis.navigator?.onLine === false) throw new TypeError("Network request failed");
   if (mockState.delayMs > 0) await sleep(mockState.delayMs);
 
   const failure = mockState.failures.shift();

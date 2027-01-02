@@ -11,6 +11,14 @@ interface LocalChapterRecord {
   etag: string | null;         // sunucunun ETag değeri; yeniden doğrulamada If-None-Match olarak gider
 }
 
+// Yerel bölüm kaydının üstbilgisi (JSON'suz).
+interface LocalChapterHeader {
+  id: string;
+  storyId: string;
+  pinned: boolean;
+  downloadedAt: string;
+}
+
 interface LocalMeta {
   key: "lastSyncAt" | "deviceId" | "schemaVersion" | "onboardingDone" | "analyticsConsent" | "levelsByLanguage";
   value: string;

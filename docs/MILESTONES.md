@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M7**
+**Şu anki milestone: M8**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -205,10 +205,17 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** `core/listeners/useSyncBridge`, outbox gönderimi (500'lük paketler), sunucu değişikliklerini yazma, önceden indirme, 30 günlük temizlik, `expo-network`.
 - **Testler:** outbox paketleme ve idempotency; çakışma birleştirme (sayaçlar toplanır, elle seçilen kazanır, en son `occurredAt`).
 - **Bitti kriterleri:**
-  - [ ] Uçak modunda bölüm açılıyor, dokunuşlar kaydediliyor
-  - [ ] Bağlantı gelince olaylar gidiyor, tekrar gönderimde çift sayım yok
-  - [ ] İki cihaz senaryosu mock'ta doğru birleşiyor
-  - [ ] Doğrulama komutları ve testler hatasız
+  - [x] Uçak modunda bölüm açılıyor, dokunuşlar kaydediliyor
+  - [x] Bağlantı gelince olaylar gidiyor, tekrar gönderimde çift sayım yok
+  - [x] İki cihaz senaryosu mock'ta doğru birleşiyor
+  - [x] Doğrulama komutları ve testler hatasız
+- **Notlar (M8):**
+  - Senkron `core/listeners`: `useSyncBridge` (ön plana gelince, internet gelince, bölüm bitince), `sync-outbox` (500'lük paketler; işlenen, `duplicates` ve kalıcı reddedilen olaylar silinir, ağ hatasında kalır), `sync-changes` (`GET /sync/changes` sayfa sayfa, `meta.lastSyncAt`), `merge-changes` (yerelde daha yeni kayıt ezilmez), `run-sync` (aynı anda tek senkron; ardından önceden indirme ve temizlik). Önce gönderim, sonra çekim: çekimde yerelde bekleyen olay kalmaz.
+  - Mock sunucu `mock/sync.ts`: olayları `occurredAt` sırasıyla yeniden oynatır (sayaçlar toplanır, elle seçilen durum üstündür, iki elle seçimden en son kazanır), aynı olay id'si `duplicates` döner, 500'den fazlası 413. Web'de tarayıcı çevrimdışıyken mock ağ isteği düşer (uçak modu denemesi için).
+  - `core/shared` değişiklikleri (küçük): db `listOutbox/deleteOutbox/markOutboxFailed/onEnqueue`, `listChapterHeaders/deleteChapterRecords`, `api/sync-api.ts`, `query-client` `networkMode: "offlineFirst"` (çevrimdışıyken sorgular sonsuza dek beklemez: yerel sorgular çalışır, ağ sorguları hata ekranına düşer).
+  - Önceden indirme: devam eden kitapların ve serilerin okunan son bölümünden sonraki 2 bölümü, takip edilen serinin en yeni bölümü (`shared/chapter-download`, senkron sonrası). Temizlik: pinlenmemiş bölüm, indirme ve bölüm ilerlemesinin (`updatedAt`) en geç olanından 30 gün sonra silinir; şemaya "son açılış" sütunu eklenmedi.
+  - Denendi (web, Playwright, çevrimdışı kipi): Reader'da kart ve dokunuş, "Hikayeyi bitir", WordMap çevrimdışıyken yerel kelimelerle açılıyor ve bağlantı hatası ekranını gösteriyor; bağlantı gelince olaylar gidiyor. SQLite kalıcılığı ve gerçek ağ kesintisi cihazda denenmedi (web'de veri bellekte).
+  - Açık soru: çevrimdışıyken Kütüphane (Main) ve Kitaplığım sunucu listesine bağlı; panoda çevrimdışı hali yok. Karar Ömer'de.
 - **Durup Ömer'in onayını bekle.**
 
 

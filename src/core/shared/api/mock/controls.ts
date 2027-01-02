@@ -5,6 +5,21 @@ interface MockFailure {
   retryAfterSec?: number;
 }
 
+export type SyncWordEvent = Extract<SyncEventInput, { type: "word_seen" | "word_tapped" | "word_marked" }>;
+
+// Sahte sunucunun senkron belleği: işlenen olay id'leri, kelime başına olay günlüğü ve birleşmiş kayıtlar.
+export interface SyncServerState {
+  eventIds: Set<string>;
+  wordLogs: Map<string, SyncWordEvent[]>;
+  words: Map<string, { word: UserWord; changedAt: number }>;
+  chapters: Map<string, { row: ChapterProgress; changedAt: number }>;
+  lastTick: number;
+}
+
+function emptySyncState(): SyncServerState {
+  return { eventIds: new Set(), wordLogs: new Map(), words: new Map(), chapters: new Map(), lastTick: 0 };
+}
+
 type LanguagesVariant = "single" | "multi";
 
 export const mockState = {
@@ -20,6 +35,7 @@ export const mockState = {
   following: new Set<string>(),
   notifyCategories: new Set<string>(),
   levelSuggestion: (process.env.EXPO_PUBLIC_MOCK_LEVEL_SUGGESTION ?? "none") as "up" | "down" | "none",
+  sync: emptySyncState(),
   quizzes: new Map<string, { questions: readonly (readonly [string, string, readonly string[], number])[]; submitted: boolean }>(),
 };
 
@@ -44,4 +60,5 @@ export function resetMock(): void {
   mockState.notifyCategories = new Set();
   mockState.levelSuggestion = (process.env.EXPO_PUBLIC_MOCK_LEVEL_SUGGESTION ?? "none") as "up" | "down" | "none";
   mockState.quizzes = new Map();
+  mockState.sync = emptySyncState();
 }
