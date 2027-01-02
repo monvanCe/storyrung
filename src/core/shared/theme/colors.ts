@@ -44,6 +44,8 @@ export const colors = {
   notice: "#121A2E",
   noticeBorder: "#222C4A",
   bookDoneGlow: "#26304C",
+  bookDoneTop: "#2A2E3E",
+  pageCream: "#EDE4D1",
   dottedUnderline: "#8E7A52",
   shelf: "#16203A",
   toggleOn: "#6B5A2E",

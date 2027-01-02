@@ -203,6 +203,14 @@ function chapterTitle(entry: Entry, index: number): string {
   return entry.chapterTitles?.[index - 1] ?? (entry.chapters === 1 ? entry.title : `${entry.title} · ${index}`);
 }
 
+// Yayımlanmamış bölümün planlanan saati: yarın 08:00'den başlayıp günde bir bölüm.
+function tomorrowMorning(offsetDays: number): string {
+  const at = new Date();
+  at.setDate(at.getDate() + 1 + offsetDays);
+  at.setHours(8, 0, 0, 0);
+  return at.toISOString();
+}
+
 function chapterSummaries(entry: Entry): ChapterSummary[] {
   const published = entry.series ? (entry.published ?? 0) : entry.chapters;
   return Array.from({ length: entry.chapters }, (_, index) => ({
@@ -210,7 +218,7 @@ function chapterSummaries(entry: Entry): ChapterSummary[] {
     index: index + 1,
     title: index < published ? chapterTitle(entry, index + 1) : "",
     wordCount: CHAPTER_WORDS,
-    publishedAt: new Date(Date.UTC(2026, 11, 1 + index)).toISOString(),
+    publishedAt: index < published ? new Date(Date.UTC(2026, 11, 1 + index)).toISOString() : tomorrowMorning(index - published),
     isPublished: index < published,
     hasEasier: false,
   }));

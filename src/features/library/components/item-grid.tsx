@@ -7,10 +7,11 @@ interface Props {
   items: LibraryItem[];
   header: ReactElement;
   onLoadMore: () => void;
+  empty?: ReactElement | null; // liste boşken gösterilecek durum (yükleniyor, boş, hata)
 }
 
 // Kapakların iki sütunlu ızgarası (16 kenar, 14 sütun, 18 satır aralığı); liste sonuna gelince sonraki sayfa yüklenir.
-export function ItemGrid({ items, header, onLoadMore }: Props) {
+export function ItemGrid({ items, header, onLoadMore, empty = null }: Props) {
   const progress = useLocalProgress();
   const { open } = useOpenItem();
   return (
@@ -21,6 +22,7 @@ export function ItemGrid({ items, header, onLoadMore }: Props) {
       columnWrapperStyle={styles.row}
       contentContainerStyle={styles.content}
       ListHeaderComponent={header}
+      ListEmptyComponent={empty ?? undefined}
       onEndReached={onLoadMore}
       onEndReachedThreshold={0.6}
       renderItem={({ item, index }) =>

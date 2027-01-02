@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "@/core/localization";
 import { useLevel } from "@/core/shared/session";
-import { Screen } from "@/core/shared/ui";
+import { EmptyState, ErrorState, LoadingState, Screen } from "@/core/shared/ui";
 import { useCategories } from "@/shared/categories";
 import { useCatalog, useMyLibrary } from "../hooks/use-library-pages";
 import { CatalogControls } from "./catalog-controls";
@@ -66,11 +66,27 @@ export function LibraryScreen() {
     </View>
   );
 
+  const state = active.isPending ? (
+    <LoadingState label={t("states.loading")} />
+  ) : active.isError ? (
+    <ErrorState
+      title={t("states.errorTitle")}
+      text={t("states.errorText")}
+      retryLabel={t("states.retry")}
+      onRetry={() => active.refetch()}
+      otherLabel={t("states.downloads")}
+      onOther={() => setMode("mine")}
+    />
+  ) : mode === "mine" ? (
+    <EmptyState title={t("states.emptyTitle")} text={t("states.emptyText")} actionLabel={t("states.emptyAction")} onAction={() => setMode("catalog")} />
+  ) : null;
+
   return (
     <Screen>
       <ItemGrid
         items={active.items}
         header={header}
+        empty={state}
         onLoadMore={() => active.hasNextPage && !active.isFetchingNextPage && active.fetchNextPage()}
       />
     </Screen>

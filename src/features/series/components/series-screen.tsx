@@ -12,7 +12,7 @@ import { NOTIFY_SETTING } from "../consts/series";
 import { useChapterPercent } from "../hooks/use-chapter-percent";
 import { useSeriesView } from "../hooks/use-series-view";
 import { deleteStory, requestNextChapter, setSeriesStatus } from "../services/series-api";
-import { nextParts } from "../utils/next-line";
+import { nextParts } from "@/core/shared/utils";
 import { ChapterRow } from "./chapter-row";
 import { DeleteSheet, NotifySheet, SeriesMenuSheet } from "./owner-sheets";
 import { SeriesHero } from "./series-hero";
