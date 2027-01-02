@@ -27,3 +27,11 @@ export async function setChapterPinned(id: string, pinned: boolean): Promise<voi
   const record = chapterRecords.get(id);
   if (record) chapterRecords.set(id, { ...record, pinned });
 }
+
+export async function listChapterHeaders(): Promise<LocalChapterHeader[]> {
+  return [...chapterRecords.values()].map(({ id, storyId, pinned, downloadedAt }) => ({ id, storyId, pinned, downloadedAt }));
+}
+
+export async function deleteChapterRecords(ids: string[]): Promise<void> {
+  ids.forEach((id) => chapterRecords.delete(id));
+}
