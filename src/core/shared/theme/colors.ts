@@ -54,6 +54,11 @@ export const colors = {
   spineBrown: "#6B4A33",
   spineGreen: "#3E5C7A",
   spineOlive: "#5A4A2A",
+  spineViolet: "#6B4E9B",
+  spineSky: "#3E6C8F",
+  spineRust: "#9B5D3E",
+  spineMoss: "#4E7F5E",
+  coverSpine: "#1A2647",
 } as const;
 
 // Kitap kapaklarının sırt renkleri (tasarımdaki kitaplar); coverSeed hangisinin seçileceğini belirler.

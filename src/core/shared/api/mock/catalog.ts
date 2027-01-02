@@ -279,6 +279,9 @@ export function getRecommendations(): RecommendationItem[] {
   ];
 }
 
+// Mock bölümlerin metni kısa; sunucunun bildirdiği kelime sayısı gerçek bir bölümü (yaklaşık 9 dk) temsil eder.
+const CHAPTER_WORDS = 1080;
+
 function chapterSummaries(
   ownerId: string,
   count: number,
@@ -288,7 +291,7 @@ function chapterSummaries(
     id: `${ownerId}-ch${index + 1}`,
     index: index + 1,
     title: `Chapter ${index + 1}`,
-    wordCount: 180,
+    wordCount: CHAPTER_WORDS,
     publishedAt: new Date(Date.UTC(2026, 11, 1 + index)).toISOString(),
     isPublished: index < published,
     hasEasier: false,
@@ -368,6 +371,7 @@ export function buildCatalogChapter(
     dictionary,
     newUnitIds: ["u-flickered", "u-shore"],
     glossLanguage,
+    declaredWordCount: CHAPTER_WORDS,
   });
 }
 

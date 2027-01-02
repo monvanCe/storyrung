@@ -79,7 +79,7 @@ function BookDoneContent({ detail }: { detail: StoryDetail }) {
         )}
       </ScrollView>
       <View style={styles.footer}>
-        <Button label={t("bookDone.ladder")} onPress={() => router.push("/level/up")} />
+        <Button label={t("bookDone.ladder")} onPress={() => router.push("/ladder")} />
         <Button variant="ghost" label={t("bookDone.more")} onPress={() => router.push("/new-story")} />
       </View>
     </View>

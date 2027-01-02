@@ -66,7 +66,7 @@ export function buildProfile(
   return {
     id: "mock-user-1",
     isAnonymous: true,
-    displayName: null,
+    displayName: "Ömer",
     level: "A2",
     levelsByLanguage: { en: "A2" },
     nativeLanguage: selection.nativeLanguage,
