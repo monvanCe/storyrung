@@ -24,22 +24,22 @@ export function buildMeaningCard(params: {
   gloss: Gloss;
   glossLanguage: LanguageCode;
   kind: string | null;
-  sentence: string;
+  baseGloss: string | null;
   word: UserWord | null;
   isNewInChapter: boolean;
   nextChapterIndex: number | null;
   knownAfter: number;
   t: (key: string, values?: Record<string, string | number>) => string;
 }): MeaningCardModel {
-  const { unit, headword, gloss, sentence } = params;
+  const { unit, headword, gloss, baseGloss } = params;
   return {
     unitKey: unit.unitId,
     unitType: unit.unitType,
     headword,
     kind: params.kind,
-    meaningInSentence: gloss.meaning,
+    meaning: baseGloss ?? gloss.meaning,
+    meaningInSentence: baseGloss ? gloss.meaning : null,
     glossLanguage: params.glossLanguage,
-    sentence,
     note: buildNote(params),
   };
 }
