@@ -1,10 +1,10 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { useTranslation } from "@/core/localization";
 import { useSession } from "@/core/shared/session";
 import { lampBackground } from "@/core/shared/theme";
-import { Button, Screen, Text, useToast } from "@/core/shared/ui";
+import { ErrorState, LoadingState, Screen, useToast } from "@/core/shared/ui";
 import { useChapter } from "@/shared/chapter-download";
 import { MeaningCard } from "@/shared/word-card";
 import { recordChapterStarted } from "@/shared/word-progress";
@@ -66,13 +66,15 @@ export function ReaderScreen() {
       <ReaderHeader chapterId={chapterId} index={standard?.index ?? null} title={standard?.title ?? ""} fraction={position.fraction} />
       <ActionPills easier={!!variant.easier} pinned={variant.pinned} onEasier={variant.toggleEasier} onPinned={variant.togglePinned} />
 
-      {state.status === "loading" && <Text style={styles.centered}>{t("common.loading")}</Text>}
-      {state.status === "error" && (
-        <View style={styles.error}>
-          <Text>{t(`error.${state.code}`)}</Text>
-          <Button label={t("common.retry")} onPress={reload} />
-        </View>
-      )}
+      {state.status === "loading" && <LoadingState label={t("states.loading")} />}
+      {state.status === "error" && <ErrorState
+          title={t("states.errorTitle")}
+          text={t("states.errorText")}
+          retryLabel={t("states.retry")}
+          onRetry={reload}
+          otherLabel={t("states.downloads")}
+          onOther={() => router.replace("/library")}
+        />}
       {chapter && (
         <FlatList
           data={chapter.paragraphs}

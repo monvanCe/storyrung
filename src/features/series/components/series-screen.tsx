@@ -6,7 +6,7 @@ import { useTranslation } from "@/core/localization";
 import { ApiException } from "@/core/shared/api";
 import { readSetting, writeSetting } from "@/core/shared/db";
 import { colors, fonts } from "@/core/shared/theme";
-import { Button, Choice, Screen, Text } from "@/core/shared/ui";
+import { Choice, ErrorState, LoadingState, Screen, Text } from "@/core/shared/ui";
 import { useLocalProgress } from "@/shared/story-cover";
 import { NOTIFY_SETTING } from "../consts/series";
 import { useChapterPercent } from "../hooks/use-chapter-percent";
@@ -98,13 +98,16 @@ export function SeriesScreen({ kind }: { kind: "series" | "story" }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
-        <SeriesHero coverSeed={data?.coverSeed ?? id} action={action} />
-        {errorCode && (
-          <View style={styles.error}>
-            <Text>{t(`error.${errorCode}`)}</Text>
-            <Button label={t("common.retry")} onPress={() => refetch()} />
-          </View>
-        )}
+        {!data && !errorCode && <LoadingState label={t("states.loading")} />}
+        {!data && errorCode && <ErrorState
+            title={t("states.errorTitle")}
+            text={t("states.errorText")}
+            retryLabel={t("states.retry")}
+            onRetry={() => refetch()}
+            otherLabel={t("states.downloads")}
+            onOther={() => router.replace("/library")}
+          />}
+        {data && <SeriesHero coverSeed={data.coverSeed} action={action} />}
         {data && (
           <>
             <View style={styles.titleBlock}>

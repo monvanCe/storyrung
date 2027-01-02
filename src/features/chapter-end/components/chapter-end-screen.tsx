@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "@/core/localization";
 import { useSession } from "@/core/shared/session";
 import { backgrounds, colors, fonts } from "@/core/shared/theme";
-import { Button, Screen, Text } from "@/core/shared/ui";
+import { ErrorState, LoadingState, Screen, Text } from "@/core/shared/ui";
 import { nextParts } from "@/core/shared/utils";
 import { useChapter, useStory } from "@/shared/chapter-download";
 import { chapterUnits, recordAnswers } from "@/shared/word-progress";
@@ -21,13 +21,15 @@ export function ChapterEndScreen() {
 
   return (
     <Screen background={backgrounds.chapterEnd}>
-      {state.status === "loading" && <Text style={styles.centered}>{t("common.loading")}</Text>}
-      {state.status === "error" && (
-        <View style={styles.error}>
-          <Text>{t(`error.${state.code}`)}</Text>
-          <Button label={t("common.retry")} onPress={reload} />
-        </View>
-      )}
+      {state.status === "loading" && <LoadingState label={t("states.loading")} />}
+      {state.status === "error" && <ErrorState
+          title={t("states.errorTitle")}
+          text={t("states.errorText")}
+          retryLabel={t("states.retry")}
+          onRetry={reload}
+          otherLabel={t("states.downloads")}
+          onOther={() => router.replace("/library")}
+        />}
       {state.status === "ready" && <ChapterEndContent chapter={state.data} />}
     </Screen>
   );

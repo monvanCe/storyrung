@@ -158,6 +158,20 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - Doğrulama: tsc temiz, eslint 0 hata, jest 66/66, `expo export` iOS+Android+web tamam; web'de Welcome → Seviye belirleme → ilk hikaye (ipucu, ilk dokunuşta kart) ve çok dilli modda LanguageSelect + "Seviyemi biliyorum" denendi. `expo-doctor` 18/20 (ağ).
 
 
+### Düzeltme milestone'u (M1–M6 ekranları, M7'den önce)
+- **Kaynak:** istemci planı, "Storyrung tasarım okunabilir" panoları, `demo-sapma-listesi.md` ve kararlar K1–K4. Onboarding, Ana sayfa, Kütüphane, Kategori, Seri/Hikaye detayı, Okuyucu, Okuma ayarları, Bölüm sonu, Kitap bitti ve ortak durumlar (yükleniyor/boş/hata) panoya göre yeniden yazıldı.
+- **Notlar (tasarımdan kalan sapmalar):**
+  - Karşılama metni sabit; gün saatine göre varyant yok.
+  - Ana sayfa ve Kütüphane kategori çipleri yatay kaydırılır (panoda taşma gizli, "Yakında"/"Tümü" kesilir). Kütüphane arama düğmesinin panoda eylemi yok.
+  - "Senin için" ikinci kartı (koleksiyon) öneri sözleşmesiyle ifade edilemiyor.
+  - Anlam kartındaki "Bu cümlede" kutusu İngilizce cümleyi gösterir; panodaki ana dil çevirisi için sözleşmede alan yok (`Sentence.translation` gerekir).
+  - Kapakta fener çizimi tüm kapaklarda; panoda tek sabit, kural belirsiz. Karttaki çubuk bitirilen/toplam bölüm; panodaki %45 ifade edilemiyor. Seri özeti hedef dilde (pano Türkçe). "'de" eki sabit, :00 dışı saatlerde bozulabilir. Kategori başlığı her yerde kısa ("Klasikler"); pano ayrıntıda uzun başlık kullanıyor.
+  - Okuyucu arka planı lamba ayarına bağlı (varsayılan sıcak); pano mavi `readerGlow`. Cümle vurgusu parça başına, 6 px gölge yayılımı yok.
+  - `StorySummary.readingMinutes` sözleşmeye eklendi; backend'e bildirilecek.
+  - "Haber ver" yalnız yerelde saklanır (expo-notifications kurulu değil). "Sıradaki bölümü şimdi iste" Yazma placeholder'ına gider (M7+).
+  - Mock: sözleşmedeki 44 uçtan auth/me/billing/quiz/sync/feedback/devices uçlarının bir kısmı hâlâ yok; M7+ ekranlarıyla eklenecek.
+- **Doğrulanamayanlar (yalnız iOS/Android'de):** fener `filter` gölgesi, Android noktalı kenarlıklar, `boxShadow` anahtar kare animasyonu, `closest-side` radyal gradyan, flex-wrap kelime dizilimi. Web'de (390×844) panolarla karşılaştırıldı.
+
 ### M7 · Kelime haritası ve seviye
 - **Hedef:** Kullanıcı öğrendiklerini görüyor; seviye önerisi ve quiz çalışıyor, karar hep kullanıcıda.
 - **Ekranlar:** WordMap, WordDetail, LevelUp, LevelDown.
