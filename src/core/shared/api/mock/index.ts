@@ -13,7 +13,8 @@ import {
   listMyLibrary,
   setFollowing,
 } from "./catalog";
-import { getWordDetail } from "./words";
+import { getWordDetail, listMyWords } from "./words";
+import { changeLevel, createQuiz, submitQuiz } from "./level";
 import { placementSentences, submitPlacement } from "./onboarding";
 import {
   buildEasierChapter,
@@ -167,6 +168,21 @@ function routeContent(
     const result = submitPlacement(body as Partial<PlacementRequest> | null);
     return result ? json(200, result) : error(400, "VALIDATION");
   }
+  if (method === "POST" && path === "/level/quiz") {
+    const target = (body as Partial<QuizRequest> | null)?.targetLevel;
+    return target ? json(201, createQuiz(target)) : error(400, "VALIDATION");
+  }
+  const quizSubmit = path.match(/^\/level\/quiz\/([^/]+)\/submit$/)?.[1];
+  if (quizSubmit && method === "POST") {
+    const result = submitQuiz(quizSubmit, body as Partial<QuizSubmitRequest> | null);
+    if (result === "NOT_FOUND") return error(404, "NOT_FOUND");
+    if (result === "CONFLICT") return error(409, "CONFLICT");
+    return result === "VALIDATION" ? error(400, "VALIDATION") : json(200, result);
+  }
+  if (method === "POST" && path === "/level/change") {
+    const result = changeLevel(body as Partial<LevelChangeRequest> | null);
+    return result ? json(200, result) : error(400, "VALIDATION");
+  }
   const followId = path.match(/^\/series\/([^/]+)\/follow$/)?.[1];
   if (followId && (method === "POST" || method === "DELETE")) {
     const result = setFollowing(followId, method === "POST");
@@ -201,6 +217,7 @@ function routeContent(
   if (path === "/recommendations")
     return json(200, { items: getRecommendations() });
   if (path === "/level/status") return json(200, getLevelStatus());
+  if (path === "/me/words") return json(200, listMyWords(query));
   if (path === "/onboarding/placement")
     return json(200, { sentences: placementSentences() });
   if (path === "/onboarding/first-story") return json(200, getFirstStory());

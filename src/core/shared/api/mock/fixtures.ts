@@ -103,6 +103,6 @@ export function buildMe(profile: UserProfile): MeResponse {
       resetAt: now,
     },
     linkedProviders: [],
-    stats: { booksFinished: 3, knownWords: 412, learningWords: 38, newWordsThisWeek: 24, readingMinutes: 186, lastBookKnownRatio: 0.96 },
+    stats: { booksFinished: 3, knownWords: 1462, learningWords: 38, newWordsThisWeek: 21, readingMinutes: 186, lastBookKnownRatio: 0.96 },
   };
 }

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -15,7 +16,7 @@ interface Props {
   onStart: (level: CefrLevel) => void;
 }
 
-// "Seviyemi biliyorum": testi atlayıp seviyeyi elle seçme. Değiştirme bağlantısı M7'de LevelUp'a bağlanır.
+// "Seviyemi biliyorum": testi atlayıp seviyeyi elle seçme. Değiştirme bağlantısı LevelUp'a (Merdiven sekmesi) gider.
 export function LevelSheet({ visible, busy, onClose, onStart }: Props) {
   const { t } = useTranslation();
   const [level, setLevel] = useState<CefrLevel>("A2");
@@ -23,7 +24,11 @@ export function LevelSheet({ visible, busy, onClose, onStart }: Props) {
     <Sheet visible={visible} onClose={onClose} closeLabel={t("common.close")}>
       <Text style={styles.title}>{t("onboarding.sheetTitle")}</Text>
       <Text style={styles.note}>
-        {t("onboarding.sheetNote")} <Text style={styles.link}>{t("onboarding.sheetNoteLink")}</Text>.
+        {t("onboarding.sheetNote")}{" "}
+        <Text accessibilityRole="link" onPress={() => router.push("/ladder")} style={styles.link}>
+          {t("onboarding.sheetNoteLink")}
+        </Text>
+        .
       </Text>
       <View style={styles.levels}>
         {SELF_SELECT_LEVELS.map((code) => (

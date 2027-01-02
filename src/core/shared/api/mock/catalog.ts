@@ -301,18 +301,23 @@ export function buildCatalogEasier(chapterId: string, glossLanguage: LanguageCod
   return { ...standard, id: `${chapterId}-easier`, variant: "easier", parentChapterId: chapterId };
 }
 
+const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2"];
+function nextLevel(level: CefrLevel, step: number): CefrLevel {
+  return LEVELS[Math.min(LEVELS.length - 1, Math.max(0, LEVELS.indexOf(level) + step))];
+}
+
 export function getLevelStatus(): LevelStatus {
   return {
-    level: "A2",
+    level: mockState.profile?.level ?? "A2",
     language: "en",
-    booksEquivalent: 3,
+    booksEquivalent: mockState.levelSuggestion === "up" ? 5 : 3,
     newWordTapRate: 0.08,
     suggestion: mockState.levelSuggestion,
     targetLevel:
       mockState.levelSuggestion === "up"
-        ? "B1"
+        ? nextLevel(mockState.profile?.level ?? "A2", 1)
         : mockState.levelSuggestion === "down"
-          ? "A1"
+          ? nextLevel(mockState.profile?.level ?? "A2", -1)
           : null,
   };
 }

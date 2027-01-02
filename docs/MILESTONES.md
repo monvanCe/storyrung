@@ -1,6 +1,6 @@
 # Milestone'lar
 
-**Şu anki milestone: M6**
+**Şu anki milestone: M7**
 
 Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milestone'lara bölünmüştür; her biri kendi başına çalışan, denenebilen bir sonuç bırakır ve Ömer'in onayıyla kapanır.
 
@@ -164,9 +164,9 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
   - Karşılama metni sabit; gün saatine göre varyant yok.
   - Ana sayfa ve Kütüphane kategori çipleri yatay kaydırılır (panoda taşma gizli, "Yakında"/"Tümü" kesilir). Kütüphane arama düğmesinin panoda eylemi yok.
   - "Senin için" ikinci kartı (koleksiyon) öneri sözleşmesiyle ifade edilemiyor.
-  - Anlam kartındaki "Bu cümlede" kutusu İngilizce cümleyi gösterir; panodaki ana dil çevirisi için sözleşmede alan yok (`Sentence.translation` gerekir).
+  - Anlam kartı: "TR" satırı `WordDetail.unit.baseGloss`, "Bu cümlede" kutusu `Gloss.meaning` (Ömer kararı; sözleşmeye alan eklenmedi).
   - Kapakta fener çizimi tüm kapaklarda; panoda tek sabit, kural belirsiz. Karttaki çubuk bitirilen/toplam bölüm; panodaki %45 ifade edilemiyor. Seri özeti hedef dilde (pano Türkçe). "'de" eki sabit, :00 dışı saatlerde bozulabilir. Kategori başlığı her yerde kısa ("Klasikler"); pano ayrıntıda uzun başlık kullanıyor.
-  - Okuyucu arka planı lamba ayarına bağlı (varsayılan sıcak); pano mavi `readerGlow`. Cümle vurgusu parça başına, 6 px gölge yayılımı yok.
+  - Okuyucu arka planı panoya göre doğru (lamba açılışta %80 sıcak, %40'ta mavi; Ömer onayladı). Cümle vurgusu parça başına, 6 px gölge yayılımı yok.
   - `StorySummary.readingMinutes` sözleşmeye eklendi; backend'e bildirilecek.
   - "Haber ver" yalnız yerelde saklanır (expo-notifications kurulu değil). "Sıradaki bölümü şimdi iste" Yazma placeholder'ına gider (M7+).
   - Mock: sözleşmedeki 44 uçtan auth/me/billing/quiz/sync/feedback/devices uçlarının bir kısmı hâlâ yok; M7+ ekranlarıyla eklenecek.
@@ -179,11 +179,22 @@ Storyrung tek seferde "planı yap" diye geliştirilmez. İş aşağıdaki milest
 - **Modüller:** yıldız gökyüzü yerleşimi (deterministik), `shared/level-status` (tam).
 - **Testler:** çevrimdışıyken yerel verilerden seviye durumu gösterimi ve sunucu cevabıyla birleştirme; yıldız yerleşiminin her açılışta aynı kalması.
 - **Bitti kriterleri:**
-  - [ ] Kelime haritası durumlara göre doğru, WordDetail ana dilde anlam ve cümleleri gösteriyor
-  - [ ] Öneri → quiz → onay akışı; reddedince seviye değişmiyor
-  - [ ] Onboarding'deki "Seviyeni sonra değiştirebilirsin" bağlantısı artık LevelUp'a gidiyor
-  - [ ] Alt seviye önerisi yargılamayan dille
-  - [ ] Doğrulama komutları ve testler hatasız
+  - [x] Kelime haritası durumlara göre doğru, WordDetail ana dilde anlam ve cümleleri gösteriyor
+  - [x] Öneri → quiz → onay akışı; reddedince seviye değişmiyor
+  - [x] Onboarding'deki "Seviyeni sonra değiştirebilirsin" bağlantısı artık LevelUp'a gidiyor
+  - [x] Alt seviye önerisi yargılamayan dille
+  - [x] Doğrulama komutları ve testler hatasız
+- **Notlar (M7):**
+  - Web'de (390×844) panolarla karşılaştırıldı: WordMap (3 sekme), WordDetail (flicker), LevelUp (öneri, quiz, geçti, geçemedi, elle seçim), LevelDown (seçenekler, fener inişi). iOS/Android'de `filter` gölgesi (fener), `boxShadow` geçişleri ve `textShadow` animasyonu doğrulanamadı.
+  - Yıldız haritası: panodaki 46 yuva (tohum 7) aynen; bildiğin kelimeler parlak yuvalara, diğerleri soluk yuvalara yerleşir, kelime azsa boş yuva çizilmez. Etiketler: en çok karşılaşılan 2 bilinen (parlak) ve 2 diğer (soluk) kelime.
+  - Kelime satırındaki Türkçe anlam `UserWordListItem`'da yok; satır görününce `GET /words/:id` ile (`baseGloss`) çekilir. Karşılaşma sayısı/durum yerel kayıtla birleştirilir.
+  - Sekme eşlemesi: Tekrar edecek = `new`, Öğreniyorum = `learning`, Biliyorum = `known`. WordDetail etiketi `known` dışında "Öğreniyorsun" (panoda flicker "Tekrar edecek" listesinde ama "Öğreniyorsun" yazıyor).
+  - WordDetail'de görülen cümlenin zamanı ("bugün") yalnız en yeni cümle için `UserWord.lastSeenAt`'ten; sözleşmede cümle başına tarih yok.
+  - LevelUp metinlerindeki "son ikisinde 4 kelime" sayısı yerel bölüm kayıtlarından (`newWordTapCount`, son iki bitmiş bölüm); "Quiz'e başla · 8 kelime" sayısı sabit ipucu (plan 8–10 madde). "Sonucu gör" son soruda; önceki sorularda mevcut "Sonraki soru" yazısı kullanıldı.
+  - Quiz cevap rengi: sözleşme doğru cevabı göndermediği için seçilen şık altın çerçeveli; yeşil/kırmızı ve "N doğru" sayacı uygulanmadı (Ömer'in kararı bekleniyor).
+  - Seviye önerisi kuralı (ne zaman yukarı/aşağı) backend'dedir; çevrimdışıyken öneri "yok" gösterilir.
+  - LevelDown `storyId` parametresi Main şeridinden gelir (devam eden hikaye); hikaye yoksa "Sadece bu hikayeyi kolaylaştır" satırı gizlenir. Free kullanıcı + kişisel hikaye → `/paywall` (M11'e kadar yer tutucu).
+  - Onboarding "Seviyeni sonra istediğin zaman değiştirebilirsin" bağlantısı `/ladder`'a (LevelUp) gider.
 - **Durup Ömer'in onayını bekle.**
 
 

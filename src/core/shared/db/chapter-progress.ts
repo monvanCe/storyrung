@@ -25,3 +25,8 @@ export async function saveBookProgress(row: BookProgress): Promise<void> {
 export async function listBookProgress(): Promise<BookProgress[]> {
   return db.select().from(bookProgress);
 }
+
+export async function listChapterProgress(): Promise<LocalChapterProgress[]> {
+  const rows = await db.select().from(chapterProgress);
+  return rows.map((row) => ({ ...row, tappedUnitIds: JSON.parse(row.tappedUnitIds) as string[] }));
+}

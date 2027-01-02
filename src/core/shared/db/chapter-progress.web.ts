@@ -20,3 +20,7 @@ export async function saveBookProgress(row: BookProgress): Promise<void> {
 export async function listBookProgress(): Promise<BookProgress[]> {
   return [...books.values()];
 }
+
+export async function listChapterProgress(): Promise<LocalChapterProgress[]> {
+  return [...chapters.values()];
+}

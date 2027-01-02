@@ -42,7 +42,7 @@ export function HomeScreen() {
   const recommendations = useRecommendations();
   const categories = useCategories();
   const levelStatus = useLevelStatus();
-  const filled = Math.max(useLadderFilled(), Math.min(5, levelStatus.data?.booksEquivalent ?? 0));
+  const filled = Math.max(useLadderFilled(), Math.min(5, levelStatus.status?.booksEquivalent ?? 0));
   const progress = useLocalProgress();
   const { open, errorCode } = useOpenItem();
 
@@ -52,7 +52,7 @@ export function HomeScreen() {
   const forYou = items.filter((entry) => entry.reason !== "continue" && entry.reason !== "daily_chapter");
   const finished = (item: LibraryItem) => progress.get(itemParts(item).id) ?? 0;
   const name = me.data?.profile.displayName?.trim();
-  const nextLevel = levelStatus.data?.targetLevel && levelStatus.data.suggestion === "up" ? levelStatus.data.targetLevel : null;
+  const nextLevel = levelStatus.status?.targetLevel && levelStatus.status.suggestion === "up" ? levelStatus.status.targetLevel : null;
   const ladderNext: CefrLevel | null = nextLevel ?? (({ A1: "A2", A2: "B1", B1: "B2", B2: null }) as Record<CefrLevel, CefrLevel | null>)[level];
 
   return (
@@ -75,7 +75,7 @@ export function HomeScreen() {
         <Text style={styles.greeting}>{name ? t("home.greeting", { name }) : t("home.greetingNoName")}</Text>
 
         <LadderCard level={level} filled={filled} next={ladderNext} />
-        <SuggestionStrip status={levelStatus.data} />
+        <SuggestionStrip status={levelStatus.status} storyId={continuing ? itemParts(continuing.item).id : null} />
 
         <SectionHeading title={t("home.continue")} />
         {continuing ? (

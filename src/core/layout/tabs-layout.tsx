@@ -25,14 +25,17 @@ export function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
-      tabBar={({ state, descriptors }) => (
-        <TabBar
-          tabs={tabs}
-          activeName={state.routes[state.index].name}
-          onSelect={(name) => descriptors[state.routes[state.index].key].navigation.navigate(name)}
-          action={{ label: t("tabs.newStory"), icon: ICONS.plus, onPress: () => router.push("/new-story") }}
-        />
-      )}
+      tabBar={({ state, descriptors }) =>
+        // LevelUp quiz, geçti ve geçemedi adımlarında çubuğu gizler (ekran tabBarStyle.display ile bildirir).
+        (descriptors[state.routes[state.index].key].options.tabBarStyle as { display?: string } | undefined)?.display === "none" ? null : (
+          <TabBar
+            tabs={tabs}
+            activeName={state.routes[state.index].name}
+            onSelect={(name) => descriptors[state.routes[state.index].key].navigation.navigate(name)}
+            action={{ label: t("tabs.newStory"), icon: ICONS.plus, onPress: () => router.push("/new-story") }}
+          />
+        )
+      }
     >
       {tabs.map((tab) => (
         <Tabs.Screen key={tab.name} name={tab.name} />

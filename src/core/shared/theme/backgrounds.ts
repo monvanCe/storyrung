@@ -7,6 +7,9 @@ export const backgrounds = {
   readerFirstStory: `radial-gradient(90% 45% at 50% 0%, ${colors.readerGlow} 0%, ${colors.background} 70%)`,
   chapterEnd: `radial-gradient(100% 40% at 50% 0%, ${colors.bookDoneGlow}, ${colors.background} 65%)`,
   bookDone: `radial-gradient(80% 50% at 50% 35%, ${colors.bookDoneTop} 0%, ${colors.notice} 50%, ${colors.nav} 100%)`,
+  skyCard: `radial-gradient(80% 70% at 50% 40%, ${colors.skyGlow}, ${colors.skyFloor})`,
+  wordDetail: `radial-gradient(90% 40% at 50% 8%, ${colors.bookDoneGlow}, ${colors.background} 65%)`,
+  levelUp: `radial-gradient(90% 40% at 50% 10%, ${colors.backgroundGlow}, ${colors.background} 70%)`,
   bookDoneFirstRung: `radial-gradient(80% 50% at 50% 38%, ${colors.bookDoneGlow} 0%, ${colors.notice} 55%, ${colors.nav} 100%)`,
 } as const;
 

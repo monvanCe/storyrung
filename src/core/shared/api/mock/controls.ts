@@ -19,7 +19,8 @@ export const mockState = {
   profile: null as UserProfile | null,
   following: new Set<string>(),
   notifyCategories: new Set<string>(),
-  levelSuggestion: "none" as "up" | "down" | "none",
+  levelSuggestion: (process.env.EXPO_PUBLIC_MOCK_LEVEL_SUGGESTION ?? "none") as "up" | "down" | "none",
+  quizzes: new Map<string, { questions: readonly (readonly [string, string, readonly string[], number])[]; submitted: boolean }>(),
 };
 
 // Sıradaki isteği verilen hatayla yanıtlar (401, 403 FORBIDDEN_PLAN, 429 QUOTA_EXCEEDED, 503 vb.).
@@ -41,5 +42,6 @@ export function resetMock(): void {
   mockState.profile = null;
   mockState.following = new Set();
   mockState.notifyCategories = new Set();
-  mockState.levelSuggestion = "none";
+  mockState.levelSuggestion = (process.env.EXPO_PUBLIC_MOCK_LEVEL_SUGGESTION ?? "none") as "up" | "down" | "none";
+  mockState.quizzes = new Map();
 }
