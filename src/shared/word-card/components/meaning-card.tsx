@@ -42,12 +42,14 @@ export function MeaningCard({ model, onKnown, onLearning }: Props) {
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{model.glossLanguage.toUpperCase()}</Text>
         </View>
-        <Text style={styles.meaning}>{model.meaningInSentence}</Text>
+        <Text style={styles.meaning}>{model.meaning}</Text>
       </View>
-      <View style={styles.sentenceBox}>
-        <Text style={styles.sentenceLabel}>{t("wordCard.inSentence")}</Text>
-        <Text style={styles.sentence}>{model.sentence}</Text>
-      </View>
+      {model.meaningInSentence && (
+        <View style={styles.sentenceBox}>
+          <Text style={styles.sentenceLabel}>{t("wordCard.inSentence")}</Text>
+          <Text style={styles.sentence}>{model.meaningInSentence}</Text>
+        </View>
+      )}
       {model.note && <Text style={styles.note}>{model.note}</Text>}
       <View style={styles.buttons}>
         <Pressable accessibilityRole="button" style={[styles.button, styles.secondary]} onPress={onKnown}>

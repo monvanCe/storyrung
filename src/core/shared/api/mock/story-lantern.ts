@@ -5,10 +5,7 @@ export const MOCK_CHAPTER_SHORT_ID = "mock-chapter-lantern-1";
 export const MOCK_CHAPTER_LONG_ID = "mock-chapter-lantern-2";
 
 export const dictionary = {
-  "u-lantern": {
-    meaning: "fener, lamba",
-    note: "Deniz fenerinin tepesindeki büyük lamba.",
-  },
+  "u-lantern": { meaning: "Deniz fenerinin tepesindeki büyük lamba." },
   "u-stairs": {
     meaning: "merdiven, basamaklar",
     note: "Genelde çoğul kullanılır.",
@@ -25,15 +22,12 @@ export const dictionary = {
   "u-morning": { meaning: "sabah" },
   "u-home": { meaning: "ev; eve" },
   "u-give-up": {
-    meaning: "vazgeçmek",
+    meaning: "Dede bütün gece aradı, sabah aramayı bırakıp vazgeçti.",
     note: 'Başka cümlede "give up sugar" şekeri bırakmak olur.',
   },
   "u-light": { meaning: "ışık" },
-  "u-flickered": {
-    meaning: "titrek titrek yandı",
-    note: "flicker fiilinin geçmiş hali.",
-  },
-  "u-shore": { meaning: "kıyı" },
+  "u-flickered": { meaning: "Işık bir yandı bir söndü, sonra sabitlendi." },
+  "u-shore": { meaning: "Fenerin ışığı sonunda kıyıya ulaştı." },
   "u-climbed": { meaning: "tırmandı", note: "climb fiilinin geçmiş hali." },
   "u-look-for": { meaning: "aradı", note: "look for: aramak." },
   "u-sea": { meaning: "deniz" },

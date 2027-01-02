@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "@/core/localization";
 import { DEFAULT_ENCOUNTER_RULES, recordMark, recordTap, useUserWords } from "@/shared/word-progress";
 import { buildMeaningCard } from "@/shared/word-card";
-import { useWordKind } from "./use-word-kind";
+import { useWordInfo } from "./use-word-info";
 
 interface Selection {
   segment: TextSegment;
@@ -55,19 +55,18 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
     [language, put, selection],
   );
 
-  const kind = useWordKind(selection?.segment.unit?.unitId ?? null);
+  const { kind, baseGloss } = useWordInfo(selection?.segment.unit?.unitId ?? null);
   const card = useMemo<MeaningCardModel | null>(() => {
     if (!selection?.segment.unit || !selection.segment.glossId) return null;
     const gloss = lookups.glosses.get(selection.segment.glossId);
-    const sentence = lookups.sentences.get(selection.segment.sentenceId);
-    if (!gloss || !sentence) return null;
+    if (!gloss) return null;
     return buildMeaningCard({
       unit: selection.segment.unit,
       headword: selection.segment.text,
       gloss,
       glossLanguage: chapter?.glossLanguage ?? "tr",
       kind,
-      sentence: sentence.text,
+      baseGloss,
       word: selection.word,
       isNewInChapter: selection.segment.isNewInChapter,
       nextChapterIndex:
@@ -75,7 +74,7 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
       knownAfter: DEFAULT_ENCOUNTER_RULES.knownAfter,
       t: (key, values) => t(key as never, values),
     });
-  }, [selection, lookups, kind, chapter, t]);
+  }, [selection, lookups, kind, baseGloss, chapter, t]);
 
   return {
     words,
