@@ -55,7 +55,8 @@ export function useFirstStory(chapterId: string) {
       headword: detail.data?.unit.text ?? picked.text,
       kind: detail.data?.unit.pos ?? null,
       meaning: gloss.meaning,
-      sentenceMeaning: gloss.note,
+      sentenceMeaning:
+        chapter.paragraphs.flatMap((paragraph) => paragraph.sentences).find((sentence) => sentence.id === picked.sentenceId)?.translation ?? null,
     };
   }, [chapter, picked, detail.data]);
 

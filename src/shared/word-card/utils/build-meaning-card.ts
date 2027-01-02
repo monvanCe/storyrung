@@ -24,14 +24,14 @@ export function buildMeaningCard(params: {
   gloss: Gloss;
   glossLanguage: LanguageCode;
   kind: string | null;
-  sentence: string;
+  sentenceTranslation: string | null;
   word: UserWord | null;
   isNewInChapter: boolean;
   nextChapterIndex: number | null;
   knownAfter: number;
   t: (key: string, values?: Record<string, string | number>) => string;
 }): MeaningCardModel {
-  const { unit, headword, gloss, sentence } = params;
+  const { unit, headword, gloss } = params;
   return {
     unitKey: unit.unitId,
     unitType: unit.unitType,
@@ -39,7 +39,7 @@ export function buildMeaningCard(params: {
     kind: params.kind,
     meaningInSentence: gloss.meaning,
     glossLanguage: params.glossLanguage,
-    sentence,
+    sentenceTranslation: params.sentenceTranslation,
     note: buildNote(params),
   };
 }

@@ -67,7 +67,7 @@ export function useWordCard(chapter: Chapter | null, language: LanguageCode) {
       gloss,
       glossLanguage: chapter?.glossLanguage ?? "tr",
       kind,
-      sentence: sentence.text,
+      sentenceTranslation: sentence.translation,
       word: selection.word,
       isNewInChapter: selection.segment.isNewInChapter,
       nextChapterIndex:

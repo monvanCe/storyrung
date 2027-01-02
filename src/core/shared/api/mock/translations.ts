@@ -1,0 +1,32 @@
+// Mock cümle çevirileri (Türkçe). Anahtar, bölüm işaretlemesindeki cümledir.
+// Sunucu gerçekte her cümle için `Chapter.glossLanguage` dilinde çeviri döner.
+export const translationsTr: Record<string, string> = {
+  "~Mira climbed the stairs of the old lighthouse.": "Mira eski deniz fenerinin merdivenlerini tırmandı.",
+  "The lantern at the top was dark, and the wind was cold.": "Tepedeki fener karanlıktı ve rüzgâr soğuktu.",
+  "Her grandfather {looked for|look for} the lost boat all night, but in the morning he {gave up|give up} and went home.":
+    "Dedesi kayıp tekneyi bütün gece aradı ama sabah vazgeçip eve gitti.",
+  "~Mira did not.": "Mira vazgeçmedi.",
+  "She lit the lantern again.": "Feneri yeniden yaktı.",
+  "Its light flickered once, twice, and then it found the shore.": "Işığı bir kez, iki kez titredi, sonra kıyıyı buldu.",
+  "~Mira went up the stairs.": "Mira merdivenlerden yukarı çıktı.",
+  "The lantern was dark.": "Fener karanlıktı.",
+  "The wind was cold.": "Rüzgâr soğuktu.",
+  "Her grandfather looked for the lost boat. In the morning he {gave up|give up}.": "Dedesi kayıp tekneyi aradı. Sabah vazgeçti.",
+  "~Mira did not give up.": "Mira vazgeçmedi.",
+  "She lit the lantern.": "Feneri yaktı.",
+  "The light found the shore.": "Işık kıyıyı buldu.",
+  "The sea was quiet that morning.": "Deniz o sabah sakindi.",
+  "A small boat rocked near the shore, and the old lighthouse stood above it.": "Kıyının yakınında küçük bir tekne sallanıyordu, eski deniz feneri de onun üstünde duruyordu.",
+  "~Mira looked out of the window and saw the waves.": "Mira pencereden baktı ve dalgaları gördü.",
+  "The wind was cold, but the light of the lantern was warm.": "Rüzgâr soğuktu ama fenerin ışığı sıcaktı.",
+  "At night a storm came from the sea.": "Gece denizden bir fırtına geldi.",
+  "The waves were loud, and the lantern flickered in the dark.": "Dalgalar gürültülüydü ve fener karanlıkta titredi.",
+  'Her grandfather said, "A lost boat needs a light."': 'Dedesi, "Kayıp bir tekneye ışık gerekir" dedi.',
+  "So ~Mira climbed the stairs again and again.": "Böylece Mira merdivenleri tekrar tekrar çıktı.",
+  "In the morning the storm was gone, and the shore was quiet.": "Sabah fırtına dinmişti ve kıyı sakindi.",
+  "~Mira did not {give up}, and the boat came home.": "Mira vazgeçmedi ve tekne eve döndü.",
+  "Leo found an old key on the beach near the harbor.": "Leo, limanın yakınındaki sahilde eski bir anahtar buldu.",
+  "Nobody knew what it opened.": "Kimse onun neyi açtığını bilmiyordu.",
+  'At last, a small girl whispered, "Try the blue door on the hill."': 'Sonunda küçük bir kız fısıldadı: "Tepedeki mavi kapıyı dene."',
+  "The door was stuck, but Leo did not {give up|give up}.": "Kapı sıkışmıştı ama Leo vazgeçmedi.",
+};

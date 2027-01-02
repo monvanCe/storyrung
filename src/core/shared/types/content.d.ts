@@ -91,6 +91,7 @@ interface Paragraph {
 interface Sentence {
   id: string;                             // bölüm içinde benzersiz, "s12"
   text: string;
+  translation: string | null;             // cümlenin Chapter.glossLanguage dilindeki çevirisi; yoksa null
   tokens: Token[];
 }
 

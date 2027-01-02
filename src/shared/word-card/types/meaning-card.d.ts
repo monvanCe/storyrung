@@ -5,6 +5,6 @@ interface MeaningCardModel {
   kind: string | null; // tür satırı, sözlük kaydından ("kalıp fiil · 2 kelime"); yoksa null
   meaningInSentence: string; // ana dilde, bu cümlede
   glossLanguage: LanguageCode; // "TR" rozeti için
-  sentence: string;
+  sentenceTranslation: string | null; // "Bu cümlede" kutusu: cümlenin ana dildeki çevirisi; yoksa kutu gizlenir
   note: string | null;
 }

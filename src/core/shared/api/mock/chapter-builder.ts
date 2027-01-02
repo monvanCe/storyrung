@@ -4,6 +4,8 @@
 //   word        sözlükte varsa dokunulabilir kelime, yoksa düz metin
 // Noktalama ayrı token olur.
 
+import { translationsTr } from "./translations";
+
 interface GlossEntry {
   meaning: string;
   note?: string;
@@ -118,7 +120,7 @@ export function buildChapter(params: {
         .map((token) => token.text + (token.trailingSpace ? " " : ""))
         .join("")
         .trim();
-      return { id, text, tokens };
+      return { id, text, translation: params.glossLanguage === "tr" ? (translationsTr[markup] ?? null) : null, tokens };
     }),
   }));
   return {

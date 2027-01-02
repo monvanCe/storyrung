@@ -44,10 +44,12 @@ export function MeaningCard({ model, onKnown, onLearning }: Props) {
         </View>
         <Text style={styles.meaning}>{model.meaningInSentence}</Text>
       </View>
-      <View style={styles.sentenceBox}>
-        <Text style={styles.sentenceLabel}>{t("wordCard.inSentence")}</Text>
-        <Text style={styles.sentence}>{model.sentence}</Text>
-      </View>
+      {model.sentenceTranslation && (
+        <View style={styles.sentenceBox}>
+          <Text style={styles.sentenceLabel}>{t("wordCard.inSentence")}</Text>
+          <Text style={styles.sentence}>{model.sentenceTranslation}</Text>
+        </View>
+      )}
       {model.note && <Text style={styles.note}>{model.note}</Text>}
       <View style={styles.buttons}>
         <Pressable accessibilityRole="button" style={[styles.button, styles.secondary]} onPress={onKnown}>
